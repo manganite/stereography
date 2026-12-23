@@ -10,7 +10,7 @@
 > - **Lagen:** Lagesymmetrie und Wyckoff-Lagen kommen seit PR #163 aus symcrys (symcrys#24); `ALT_SETTINGS` und die eigene Rechnung über Konjugation in `js/sitesym.js` sind entfallen.
 > - **Beispielkristalle:** Quarz nach Kleber (2020), nicht mehr nach Wikipedia.
 > - **3D-Ansicht:** Der Blick entlang einer Blickrichtung steht seit v1.12.0 im Link (`blick=1–3`); die Wahl der Richtung ist von Thomas bestätigt (3.11.2026).
-> - **Mögliche Erweiterungen:** Aufstellung B im Formenmodus (v1.12.0), Skript-Abbildung Würfel → Rhomboeder (Kap. 9) und Ansicht im Link sind umgesetzt; der Rest steht als Issues mit Label `idee` (#56–#60).
+> - **Mögliche Erweiterungen:** Aufstellung B im Formenmodus (v1.12.0), Skript-Abbildung Würfel → Rhomboeder (Kap. 9) und Ansicht im Link sind umgesetzt; der Rest steht als Issues mit Label `idea` (#56–#60).
 >
 > Noch gültig und nur hier so ausführlich: Bedienung und Verhalten der App (Seitenleiste, Zonen, Streckung mit Formeln, Habitus-Regel, Infobox, Bildexport) und die Prüfungen. Bei Widerspruch gelten `CLAUDE.md` und `README.md`.
 

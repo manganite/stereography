@@ -1,5 +1,5 @@
 // Punktgruppen, Lagesymmetrie, Wyckoff-Lagen, Kristallformen, Bahnen und die Bestimmung der Gruppe beliebiger
-// Operationen aus dem Rechenkern symcrys (lib/kern/, crystallography-common#99, symcrys#24). Hier steht nur, was die App
+// Operationen aus dem Rechenkern symcrys (lib/kern/, crystallography-common#99, symcrys-ts#24). Hier steht nur, was die App
 // daraus macht: die Zuordnung ihrer Kennungen (Link `g=`) zu Gruppe und Aufstellung in symcrys, die Umrechnung in
 // den kartesischen Rahmen der App und die Namen der Symmetrieelemente für die Zeichnung.
 //
@@ -320,7 +320,7 @@ export function kernBeschreibung(ops) {
   return describeOperationsOf(ops.map((m) => ({ matrix: m })));
 }
 
-// ---- Geometrie der Zelle und Indizes (symcrys 0.8.0, symcrys#24 Punkt 4) ----
+// ---- Geometrie der Zelle und Indizes (symcrys 0.8.0, symcrys-ts#24 Punkt 4) ----
 //
 // Rahmen einer allgemeinen Zelle: symcrys legt a ∥ x und b in die xy-Ebene (Standard nach ITC), die App c ∥ z und b in
 // die yz-Ebene (bei hexagonalen Achsen also b ∥ y wie HEX_B). Die App behält ihren Rahmen (Link-Adressen, Bilder);

@@ -1,8 +1,8 @@
 // Lage eines Pols in einer Punktgruppe: allgemein oder speziell, Lagesymmetrie, Multiplizität und Wyckoff-Lage
-// (ITA Vol. A, 2016, Abschn. 3.2.1.2.2 und Tab. 3.2.3.2). Gerechnet wird in symcrys (js/kern.js, symcrys#24 Punkt 1);
+// (ITA Vol. A, 2016, Abschn. 3.2.1.2.2 und Tab. 3.2.3.2). Gerechnet wird in symcrys (js/kern.js, symcrys-ts#24 Punkt 1);
 // hier bleibt, was die App daraus macht: die Toleranz für ihre gerundeten Link-Adressen, das Einrasten beim Ziehen und
 // die Pole aus Miller-Indizes in ihrem Rahmen. Zusammenfallende Pole einer Bahn fasst symcrys zusammen (orbitOf,
-// symcrys#24 Punkt 3).
+// symcrys-ts#24 Punkt 3).
 //
 // Ein Pol liegt speziell, wenn ausser der Identität mindestens eine Operation der Punktgruppe ihn festhält. Diese
 // Operationen bilden seine Lagesymmetrie (bei Flächen: Flächensymmetrie); die Zahl der äquivalenten Pole ist Ordnung

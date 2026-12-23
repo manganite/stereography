@@ -1,5 +1,5 @@
 // Katalog der Kristallformen: was davon der App gehört (Datendatei nach Leitfaden Abschn. 9, #75: nur Literale; die
-// Einträge bildet js/forms.js). Die Kristallographie der Formen kommt aus dem Rechenkern symcrys (js/kern.js, symcrys#24
+// Einträge bildet js/forms.js). Die Kristallographie der Formen kommt aus dem Rechenkern symcrys (js/kern.js, symcrys-ts#24
 // Punkt 2; ITA, 6. Aufl. 2016, Tab. 3.2.3.2 und 3.2.1.3): Wyckoff-Lage, Flächensymmetrie, Indexmuster, Flächenzahl und
 // Eigensymmetrie. Hier stehen die deutschen Namen der 47 Formen, die Kennungen der Formen im Katalog (Link `f=`, mit ihrer
 // Reihenfolge Schnittstelle der App), die Vertreter (hkl) und die Namensvarianten.

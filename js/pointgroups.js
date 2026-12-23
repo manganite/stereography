@@ -2,7 +2,7 @@
 // aufgeführten Aufstellungen). Alle Operationen sind als 3×3-Matrizen im
 // kartesischen Kristallsystem gegeben. Operationen, Eigenschaften und
 // Symmetrieelemente kommen aus dem Rechenkern symcrys (js/kern.js), auch für beliebige
-// Operationen verzerrter Kristalle (analyzeGroup, symcrys#24 Punkt 3); hier steht,
+// Operationen verzerrter Kristalle (analyzeGroup, symcrys-ts#24 Punkt 3); hier steht,
 // was die App daraus macht.
 //
 // Konvention (ITA A): Projektionsrichtung c (z, zum Betrachter),

@@ -208,7 +208,7 @@ Darstellung (beide Modi):
 | `js/linalg.js` | Vektoren und Matrizen |
 | `manifest.webmanifest`, `icons/` | Favicon und Homescreen-Icons (iPad/iPhone: Teilen → Zum Home-Bildschirm; Android: Menü → Zum Startbildschirm hinzufügen), Vorschaubild geteilter Links (`vorschau.png`, Open Graph) |
 | `lib/common/`, `tools/common/` | Gemeinsame Grundlage der App-Familie aus [crystallography-common](https://github.com/manganite/crystallography-common), als Kopie mit fester Version (`lib/common/MANIFEST.json`): Stile (`base.css`, `app.css`, `skript.css`, `quiz.css`), Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge. Nicht von Hand ändern; siehe unten. |
-| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): Punktgruppen, Aufstellungen, Symbole, Symmetrieelemente, Lagesymmetrie, Wyckoff-Lagen, Kristallformen, Bahnen und die Bestimmung der Gruppe. Nicht von Hand ändern; `js/kern.js` rechnet in den Rahmen der App um. |
+| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys-ts) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): Punktgruppen, Aufstellungen, Symbole, Symmetrieelemente, Lagesymmetrie, Wyckoff-Lagen, Kristallformen, Bahnen und die Bestimmung der Gruppe. Nicht von Hand ändern; `js/kern.js` rechnet in den Rahmen der App um. |
 | `lib/common/fonts/` | Schriften IBM Plex Sans, IBM Plex Mono und Source Serif 4 (WOFF2, nur benötigte Schnitte, aus den npm-Paketen `@fontsource/*`), SIL Open Font License 1.1, siehe `lib/common/fonts/LICENSE-*.txt`. Selbst gehostet, damit die App ohne Verbindung zu Google auskommt. |
 | `lib/three.bundle.js` | three.js r186 mit OrbitControls und CSS2DRenderer (MIT-Lizenz, siehe `lib/three-LICENSE.txt`); `lib/three.bundle.d.ts`: Typen für die Typprüfung aus `@types/three` derselben Version (der Browser lädt sie nie) |
 
@@ -222,7 +222,7 @@ Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher B
 node tools/common/sync.mjs ../crystallography-common
 ```
 
-Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
+Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys-ts) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
 
 ```bash
 node tools/common/sync.mjs --kern ../symcrys-X.Y.Z.tgz

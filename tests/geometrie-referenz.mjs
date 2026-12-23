@@ -1,5 +1,5 @@
 // Frühere Rechnungen der App zur Geometrie der Zelle (bis symcrys 0.8.0 in js/polyhedra.js), unverändert übernommen.
-// Sie dienen in tests/kern.test.mjs als unabhängige Referenz für das, was jetzt aus symcrys kommt (symcrys#24 Punkt 4).
+// Sie dienen in tests/kern.test.mjs als unabhängige Referenz für das, was jetzt aus symcrys kommt (symcrys-ts#24 Punkt 4).
 
 /** @import { Mat3, Vec3 } from '../lib/common/js/typen.js' */
 

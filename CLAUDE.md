@@ -219,7 +219,7 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   `tests/blickrichtungen-referenz.mjs`. `tests/kern.test.mjs` prüft symcrys gegen die früheren Erzeugenden der App als
   unabhängige Referenz, ausgewertet mit der früheren Analyse der App (`analyseReferenz`); `tests/formen-2006.mjs` hält die
   frühere Übertragung der Formen (ITA 2006) als Referenz für den Katalog.
-- **Formen, Bahnen und verzerrte Kristalle aus symcrys** (symcrys 0.7.0, symcrys#24 Punkte 2 und 3; Entscheidungen
+- **Formen, Bahnen und verzerrte Kristalle aus symcrys** (symcrys 0.7.0, symcrys-ts#24 Punkte 2 und 3; Entscheidungen
   Thomas, 21.11.2026, in der `CLAUDE.md` von symcrys): Die Kristallographie des Formenkatalogs (Wyckoff-Lage,
   Flächensymmetrie, Formtyp, Indexmuster, Flächenzahl, Eigensymmetrie; ITA 2016 Tab. 3.2.3.2 und 3.2.1.3) kommt aus
   `crystalForms` und `CRYSTAL_FORM_TYPES` (`kernGrundformen`, `KERN_FORMTYPEN` in `js/kern.js`); `js/forms.js` legt sie mit
@@ -233,10 +233,10 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   zusammen“ (`mixed`) in `distinctPoles`, die kleinste ganzzahlige Richtung der Hauptachse (`ganzeRichtung`). Noch in der
   App gerechnet: die Benennung einer beliebigen Flächenmenge, auch einer Grenzform, über ihren Stabilisator in der
   Holoedrie, Flächenzahl, Eigensymmetrie und offen/geschlossen (`auxFormName`; symcrys gibt die Formen je Punktgruppe,
-  nicht den Typ einer gegebenen Flächenmenge; symcrys#64) und die Polyeder, Zonenauswahl und Tracht (bleiben in der App
+  nicht den Typ einer gegebenen Flächenmenge; symcrys-ts#64) und die Polyeder, Zonenauswahl und Tracht (bleiben in der App
   bis zur 3D-App, crystallography-common#9).
   `analyzeGroup` liest `polar` wie `piezo` erst beim Lesen (die Bestimmung der Gruppe kostet bei m3̄m rund 1,5 ms).
-- **Zelle, Metrik und Indizes aus symcrys** (symcrys 0.8.0, symcrys#24 Punkt 4; Thomas, 21.11.2026): Gitter aus den
+- **Zelle, Metrik und Indizes aus symcrys** (symcrys 0.8.0, symcrys-ts#24 Punkt 4; Thomas, 21.11.2026): Gitter aus den
   Parametern und zurück (`latticeFromParameters`, `latticeParameters`), Gültigkeit dreier Winkel (`isValidCell` mit
   `GITTER_MIN` = 0,1 als `minVolumeRatio`), reziproke Basis, Winkel zwischen Flächen, die Restsymmetrie unter der
   verzerrten Metrik (`residualOperations`, ersetzt `preservesMetric`; die App übergibt die Toleranz so, dass sie wie
@@ -260,7 +260,7 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   schliesst die Gruppe zuerst ab und kostet bei m3̄m rund 4 ms (symcrys 0.6.0, gemessen 20.11.2026), `analyzeGroup` läuft bei jedem `buildCrystal`, und die
   Kenndaten nehmen `piezo` aus `buildPointGroup`. Die frühere Charakterformel der App prüft `tests/kern.test.mjs` als
   unabhängige Referenz, auch im gedrehten Rahmen.
-- **Lagesymmetrie und Wyckoff-Lagen aus symcrys** (Thomas, 18. und 19.11.2026, symcrys#24 Punkt 1): Lagesymmetrie,
+- **Lagesymmetrie und Wyckoff-Lagen aus symcrys** (Thomas, 18. und 19.11.2026, symcrys-ts#24 Punkt 1): Lagesymmetrie,
   Multiplizität, Wyckoff-Buchstabe und orientiertes Symbol kommen aus symcrys (`siteSymmetry`, `wyckoffPositions`,
   `wyckoffPositionOf`, über `js/kern.js`), auch für die Aufstellungen B und monoklin Achse c; die frühere zweite
   Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 10⁻⁴ für

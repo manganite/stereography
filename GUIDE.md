@@ -28,6 +28,7 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 
 ## Bedienung
 
+- Die Köpfe der Tafeln bleiben einzeilig, auch bei 1024 px (einzige Ausnahme beim Zoom der 3D-Konstruktion).
 - Kein globaler Einfach/Erweitert-Modus.
 - **Verzerrung zweistufig:** „Symmetrie brechen“ ist der einzige Weg zur Symmetrieänderung, darin „Streckung“
   oder „Alle Parameter frei“.
@@ -56,19 +57,20 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
   längere nur als Ausnahme, die `tests/common.test.mjs` nennt (`laenger`). In der Seitenleiste nur Hinweise zum
   Zustand (kubisches Gitter ohne freie Parameter, ungültige Winkel, gesperrte Regler).
 - **Zoom der 3D-Konstruktion:** − und + im Kopf der Tafel als Symbol, an den Grenzen von Rad und zwei Fingern
-  gesperrt, nicht auf dem Telefon. Werkzeuge, Zoom und Export bilden eine Gruppe (`.kopfknoepfe`), die als Ganzes
+  gesperrt; auf dem Telefon gibt es diese Knöpfe nicht (zwei Finger). Werkzeuge, Zoom und Export bilden eine Gruppe (`.kopfknoepfe`), die als Ganzes
   rechtsbündig umbricht; der Titel bricht nicht. In „Kristallformen“ darf der Kopf der 3D-Tafel zwischen 1000 und
   1084 px zweizeilig sein. Wird der fokussierte Knopf gesperrt, geht der Fokus auf den anderen.
 - **Bildexport:** Menü „Export“ je Tafel (Leitfaden Abschn. 4): Stereogramm als Kopie (PNG), SVG, PNG (2048 px);
   3D als Kopie und PNG. In der Vorschau (`STEREO_PREVIEW`) nur „Kopieren“. Auf dem Telefon kein Export.
-- **Beispielkristalle** sind nur Voreinstellungen; keine frei hinzufügbaren Formen, keine eigenen Indizes oder
-  freien Kombinationsformen.
+- **Beispielkristalle** sind nur Voreinstellungen; keine frei hinzufügbaren Formen; eigene Indizes und freie
+  Kombinationsformen sind bewusst zurückgestellt.
 - **Startgruppe** mm2. **Erste Schritte je Modus:** „Kristallformen“ nach Borchardt-Ott Abschn. 5.4 (Galenit),
   „Punktgruppen“ an 4*mm*. Die Handlungen sind Aktionen der App, auch für die Hilfeseite; die Bilder bekommen ihren
   Zustand über `bild`.
 
 ## Experimente
 
+- Eigener Abschnitt „Experimente“; die „Erste Schritte“ bleiben die vier Bedienschritte je Modus.
 - Texte in `js/hilfetexte.js`. `tests/ablauf.test.mjs` prüft Pol- und Flächenzahlen, Lage der Pole, Formen und
   Formnamen gegen `pointgroups.js` und `forms.js`; neue Aussagen dort mitprüfen.
 - Je Modus 8 bis 12 (erzeugte mitgezählt, Test), in der Reihenfolge der Kapitel. `kapitel` ist das, in dem vor
@@ -133,7 +135,8 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 - Offene Formen in Bildfragen wie in der App, mit grau ergänzter Form.
 - Prüfung und Rückmeldungen in der gemeinsamen Fragenliste (`../crystallography-common/docs/quiz-vorschau.md`);
   diese App liefert ihre Fragen über `tools/quiz-quelle.mjs`.
-- **Vorschau der App** (nicht öffentlich): Artifact https://claude.ai/artifact/3zax7EQn7ngSiQtqABDevW.
+- **Vorschau der App** (nicht öffentlich): Artifact https://claude.ai/artifact/3zax7EQn7ngSiQtqABDevW; Ablauf in
+  `../crystallography-common/docs/quiz-vorschau.md`.
 
 ## Daten getrennt vom Code (Leitfaden Abschn. 9)
 
@@ -144,7 +147,7 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 - Im Code bleiben: `LATTICE_DEFAULTS`, `FREE_PARAMS`, `STRETCH_DIRS`, `GITTER_BEREICH` (`polyhedra.js`),
   `SKRIPT_ANCHORS` (`skriptlinks.js`, von `tests/skript.test.mjs` geprüft), die Vektoren in `pointgroups.js` und
   `kern.js`, `DEFAULT_ENTRY` (`scene.js`), die Tabellen in `quiz-gen.js`, `BLICK_BEZEICHNUNG` (`punktgruppen.js`).
-  Texte in `main.js`: #104.
+- Weitere Texte in `main.js` (Kenndaten, Hinweise) gehören zu #104 (offen).
 - `forms.js` baut den Katalog mit Kennung und Stelle; Kennungen und Reihenfolge sind Schnittstelle (`f=…`).
 - `hilfe-daten.js` ist Code: Sie stellt Modi, Erste Schritte und Experimente zusammen; App und Hilfeseite nehmen
   die Liste `EXPERIMENTE` von dort.
@@ -162,19 +165,21 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
 - **Operationen** in der Reihenfolge von ITA (Konvention ITC): Pole sind danach nummeriert, Listen wie die Flächen
   einer Zone folgen ihr, in spezieller Lage nennt der Winkelkasten die zur ersten passende Operation. Achsen und
   Spiegelnormalen behalten das kanonische Vorzeichen der App (`canonicalDir`).
-- **Blickrichtungen** aus `symbolPositions` (`kernBlickrichtungen`); Bezeichnungen (`BLICK_BEZEICHNUNG`), Rahmen
+- **Blickrichtungen** aus `symbolPositions` (`kernBlickrichtungen`), mit Vertretern und Vorzeichen von symcrys;
+  Bezeichnungen (`BLICK_BEZEICHNUNG`), Rahmen
   und Regel der Ansicht (`viewDirections`, `blickklassen`) sind die der App.
 - **Formen:** `crystalForms`, `CrystalFormType` (`kernGrundformen`, `KERN_FORMTYPEN`); `forms.js` legt sie mit
   `formen.js` zusammen und bricht ab, wenn symcrys eine andere Kennung `f=` oder Reihenfolge gäbe. Operationen in
   der Gitterbasis, Bahnen (`orbit`, `hklOrbit`, `CartesianGroup.orbit`), Gruppe und Elemente beliebiger
   Operationen (`pointGroup`, `identifyGroup` nennt Aufstellung A, `describeOperations`) ebenso aus symcrys.
   In der App: Achsensymbol je Richtung und `canonicalDir` (`analyzeGroup`), `det` und `mixed` (`distinctPoles`),
-  `ganzeRichtung`, die Benennung einer beliebigen Flächenmenge (`auxFormName`; symcrys-ts#64), Polyeder,
+  `ganzeRichtung`, Benennung, Flächenzahl, Eigensymmetrie und offen/geschlossen einer beliebigen Flächenmenge
+  (`auxFormName`; symcrys-ts#64), Polyeder,
   Zonenauswahl und Tracht (bis zur 3D-App, crystallography-common#9).
   `js/kern.js` merkt sich aufgebaute Gruppen, weil `analyzeGroup` bei jedem `buildCrystal` läuft
   (manganite/symcrys#412).
 - **Zelle, Metrik, Indizes:** `CellParameters`, `LatticeBasis`, `CellAngles.isCell` (dazu `GITTER_MIN` aus der
-  Metrik, `kernZelleGueltig`), reziproke Basis, Winkel zwischen Flächen, `operationsInBravaisGroup` (Toleranz 10⁻⁶,
+  Metrik, `kernZelleGueltig`; manganite/symcrys#409), reziproke Basis, Winkel zwischen Flächen, `operationsInBravaisGroup` (Toleranz 10⁻⁶,
   relativ; wird vervierfacht, bis die erhaltenen Operationen eine Gruppe bilden), teilerfremde und vier Indizes,
   Zonenachse, `CoordinateChange`. `kernInRahmenDerApp` dreht (c ∥ z, b in der yz-Ebene);
   `kernGitterparameter` rundet auf 12 Stellen. In der App: `reduceInt`, Wahl der rhomboedrischen Achsen
@@ -183,16 +188,16 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
 - **Gittersymmetrie:** `LatticeSystem.holohedry` (`kernGittersymmetrie`); nur `2/mb` setzt die App selbst.
 - **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernPiezoelektrisch`).
 - **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `wyckoffPosition`, auch für die Aufstellungen B
-  und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (je Spiegelebene und
+  und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (nicht kleiner: die Link-Adresse rundet auf 4 Stellen; je Spiegelebene und
   2-zählige Achse |Rv − v| < 10⁻⁴), Wyckoff-Lage des so festgelegten Pols mit 10⁻⁹, Einrasten (`snapPole`), Pole
   aus Miller-Indizes im Rahmen der App (`poleOfHKL`), `det` und `mixed` (`distinctPoles`). Vertreter einer Lage
   mit den Parametern `PARAMETER` = (0,3; 0,17; 0,71); den Startpol der erzeugten Experimente „Polzahl“ nimmt die
   App aus ihrem Formkatalog, auch für die Aufstellungen B.
 - **Unabhängige Referenzen der Tests:** `tests/kern.test.mjs` prüft symcrys gegen die früheren Erzeugenden und die
   Analyse der App (`analyseReferenz`); `tests/blickrichtungen-referenz.mjs`, `tests/formen-2006.mjs`,
-  `tests/geometrie-referenz.mjs`.
+  `tests/geometrie-referenz.mjs`, die frühere Charakterformel der Piezoelektrizität in `tests/kern.test.mjs`.
 - `blick=1–3` ist ein allgemeiner Link-Parameter; plane-groups verlinkt damit die 10 polaren Punktgruppen. Ändern
-  nur nach Leitfaden Abschn. 8 (PR in plane-groups, Releases abstimmen).
+  nur nach Leitfaden Abschn. 8 (PR in plane-groups, Releases abstimmen); `tests/views.test.mjs` sichert ihn.
 
 ## Konventionen
 
@@ -228,11 +233,13 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   `state.view`. `anwenden` in `js/main.js` liest den Link deshalb in eine Kopie und überträgt die Felder mit
   `Object.assign`, statt die Objekte zu ersetzen; dazu `state.blick`. Danach Schalter, Regler, Auswahl (auch das
   Kristallsystem, das `refreshPolyControls` nicht setzt) neu abgleichen.
-- **Vergleich berechneter Stile:** verschobene `<link>` im Kopf ausfiltern.
+- **Vergleich berechneter Stile:** verschobene `<link>` im Kopf ausfiltern (weiteres in
+  `../crystallography-common/docs/gemeinsamer-code.md`).
 
 ## Konzepte
 
 In `docs/`, je mit Statuskopf, nicht nachgeführt: `spezifikation.md` (Funktionsbeschreibung bis v1.7.0,
-ausführlichste Beschreibung der Bedienung), `konzept-skript.md`, `konzept-quiz.md`, `konzept-kapitel-lagen.md`,
-`konzept-vertiefung.md`, `konzept-skript-ergaenzungen.md`. Konzept der Familie:
+ausführlichste Beschreibung der Bedienung), `konzept-skript.md` (weitgehend überholt), `konzept-quiz.md`,
+`konzept-kapitel-lagen.md` (heute Kap. 10), `konzept-vertiefung.md` (Einstufung Grundstoff/Vertiefung, alte
+Kapitelnummern), `konzept-skript-ergaenzungen.md` (Neuordnung v1.9.0). Konzept der Familie:
 crystallography-common `docs/konzept-familie.md`.

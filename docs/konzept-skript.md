@@ -6,7 +6,7 @@
 > - Druck/PDF „vorerst nicht“: Es gibt inzwischen ein PDF (`tools/skript-pdf.mjs`, auch im Release).
 > - Gültig geblieben: Abbildungen aus dem Code der App (Weg B, `js/scene.js`), Begriffe (Abschn. 7), Arbeitsweise und Quellenregeln (Abschn. 6).
 >
-> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `CLAUDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
+> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `GUIDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
 
 Stand 18.10.2026, abgestimmt mit Thomas (Entscheidungen in Abschnitt 9). Grundlage: Vorlesung HS 2026 (Kap. 2–5), Borchardt-Ott & Sowa (2018), App v1.2.0.
 

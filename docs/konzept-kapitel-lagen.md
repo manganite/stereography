@@ -2,7 +2,7 @@
 
 > **Status (geprüft 3.11.2026, nachträglich ergänzt):** Umgesetzt (PR #27). Das Kapitel ist heute **Kap. 10**, „Symmetrieändernde Verzerrungen“ ist Kap. 11 (Neuordnung v1.9.0); die Kapitelnummern im Text sind die alten. Der Kasten „Bezug zur Vorlesung“ heisst heute „Voraussetzungen“.
 >
-> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `CLAUDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
+> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `GUIDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
 
 Stand 25.10.2026, abgestimmt mit Thomas (Entscheidungen in Abschnitt 7). Grundlage: Skript v1.6.0 (Kap. 1–8), Vorlesung HS 2026 (Kap. 3–5), Borchardt-Ott & Sowa (2018), Hoffmann (2016), ITA Vol. A (2006).
 

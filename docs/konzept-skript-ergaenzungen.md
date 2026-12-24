@@ -2,7 +2,7 @@
 
 > **Status (geprüft 3.11.2026, nachträglich ergänzt):** Umgesetzt (v1.9.0, v1.9.1); Stand des Skripts heute v1.12.0. Offene Punkte aus dem Text: Werkzeug für die Fragenliste lag nur im Scratchpad (Issue #51); App-Hinweise bei Fragen wie `hex-2-02` (Issue #54); Option „rhomboedrische Achsen“ (Issue #57).
 >
-> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `CLAUDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
+> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `GUIDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
 
 Stand 29.10.2026 (zehnte Fassung). Alle Schritte sind umgesetzt; Thomas hat das Skript am 28.10. gelesen und keine inhaltlichen Fehler gefunden. Danach ergänzt: enantiomorph = chiral, Prüfung aller Quiz-Links (Abschnitt 11), Verweise auf die Vorlesung entfernt (Abschnitt 12), Durchsicht aller Quiz-Entwürfe abgeschlossen und interaktive Abb. 8.5 „Wachstum“ (Abschnitt 13). Entscheidungen von Thomas vom 27. und 28.10.2026 in Abschnitt 8. Grundlage: Vorlesung HS 2026, Kap. 0–5, Skript und App v1.8.1, Einstufung nach `konzept-vertiefung.md`. Umsetzung auf Branch `skript-neuordnung`, PR #41, am 29.10.2026 zusammengeführt und als v1.9.0 veröffentlicht.
 

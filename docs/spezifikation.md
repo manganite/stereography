@@ -2,7 +2,7 @@
 
 > **Status (geprüft 3.11.2026, nachträglich ergänzt):** Funktionsbeschreibung der App bis v1.7.0; seither v1.8.0–v1.12.0 (Quiz, Neuordnung des Skripts, Umzug auf crystallography-common, Aufstellung B, `blick=`). Überholt:
 > - **Ausrichtung** „Begleitung zur Vorlesung, keine ausführlichen Erklärseiten“: App und Skript sind seit 28.10.2026 eigenständig (`konzept-skript-ergaenzungen.md`).
-> - **Versionen** und Release-Ablauf: heute in `CHANGELOG.md` bzw. in der `CLAUDE.md` von crystallography-common.
+> - **Versionen** und Release-Ablauf: heute in `CHANGELOG.md` bzw. in `docs/git-releases.md` von crystallography-common.
 > - **Skript:** alte Kapitelnummern (heute elf Kapitel, Lagen = Kap. 10, Verzerrungen = Kap. 11); „kein Druck/PDF“ (es gibt ein PDF); die Konzepte liegen in `docs/`, nicht unter `claude/`.
 > - **Infobox:** Statt „Skript →“ ist jede Bezeichnung ein Link ins Skript (`js/skriptlinks.js`).
 > - **Dateien:** Tooltip-Texte in `js/hilfetexte.js`, Mechanik in `lib/common/js/help.js`; Schriften in `lib/common/fonts/`.

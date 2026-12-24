@@ -241,13 +241,14 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   Holoedrie, Flächenzahl, Eigensymmetrie und offen/geschlossen (`auxFormName`; symcrys gibt die Formen je Punktgruppe,
   nicht den Typ einer gegebenen Flächenmenge; symcrys-ts#64) und die Polyeder, Zonenauswahl und Tracht (bleiben in der App
   bis zur 3D-App, crystallography-common#9).
-  `analyzeGroup` berechnet `polar` wie `piezo` erst beim Lesen (beide bauen die Gruppe in symcrys auf, bei m3̄m rund
-  3 ms).
+  Der Aufbau einer Gruppe in symcrys kostet bei m3̄m rund 2 ms (manganite/symcrys#412); `js/kern.js` merkt sie sich
+  deshalb nach den Zahlen der Operationen, weil `analyzeGroup` bei jedem `buildCrystal` läuft.
 - **Zelle, Metrik und Indizes aus symcrys** (symcrys 0.8.0, symcrys-ts#24 Punkt 4; Thomas, 21.11.2026): Gitter aus den
   Parametern und zurück (`CellParameters`, `LatticeBasis`), Gültigkeit dreier Winkel (`CellAngles.isCell`; die
   Mindestgrösse `GITTER_MIN` = 0,1 rechnet `kernZelleGueltig` aus der Metrik), reziproke Basis, Winkel zwischen Flächen,
   die Restsymmetrie unter der verzerrten Metrik (`operationsInBravaisGroup`; die Toleranz 10⁻⁶ begrenzt die Einträge von
-  RᵀR − 1, ist also relativ; vorher galt sie absolut für die Einträge von G),
+  RᵀR − 1, ist also relativ; vorher galt sie absolut für die Einträge von G. Bilden die erhaltenen Operationen eines fast
+  symmetrischen Gitters keine Gruppe, gilt die vierfache Toleranz, weil symcrys sonst abbricht),
   teilerfremde und vier Indizes, Zonenachse und die Umrechnung der Indizes bei einem Achsenwechsel (`CoordinateChange` in
   `hexSettingOf`), alles über `js/kern.js`. symcrys legt eine Zelle nach dem Standard (a ∥ x, b in der xy-Ebene); die App
   behält ihren Rahmen (c ∥ z, b in der yz-Ebene) und dreht in `kernInRahmenDerApp` (Regel Thomas: weicht eine App vom
@@ -262,14 +263,16 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
 - **Piezoelektrisch aus dem Tensormodul von symcrys** (ab symcrys 0.4.0, crystallography-common#74 Punkt 7; seit 0.6.0
   als benannte Eigenschaft): `allowsProperty('Piezoelectric')`, für die Punktgruppen des Katalogs an der Klasse
   (`kernElemente`), für beliebige Operationen eines verzerrten Kristalls an der Gruppe (`kernPiezoelektrisch`);
-  rahmenunabhängig, deshalb ohne Drehung. `analyzeGroup` berechnet `piezo` erst beim Lesen (Getter), weil
-  `analyzeGroup` bei jedem `buildCrystal` läuft; die Kenndaten nehmen `piezo` aus `buildPointGroup`. Die frühere
+  rahmenunabhängig, deshalb ohne Drehung. Die Kenndaten nehmen `piezo` aus `buildPointGroup`. Die frühere
   Charakterformel der App prüft `tests/kern.test.mjs` als unabhängige Referenz, auch im gedrehten Rahmen.
 - **Lagesymmetrie und Wyckoff-Lagen aus symcrys** (Thomas, 18. und 19.11.2026, symcrys-ts#24 Punkt 1): Lagesymmetrie,
   Multiplizität, Wyckoff-Buchstabe und orientiertes Symbol kommen aus symcrys (`siteSymmetry`, `wyckoffPositions`,
   `wyckoffPosition`, über `js/kern.js`), auch für die Aufstellungen B und monoklin Achse c; die frühere zweite
-  Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 10⁻⁴ für
-  „liegt auf dem Element“ (die Link-Adresse rundet auf 4 Stellen; symcrys rechnet sonst mit 10⁻⁶), das Einrasten
+  Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 5·10⁻⁵ für
+  „liegt auf dem Element“ (Abstand des Einheitsvektors vom Element; die Link-Adresse rundet auf 4 Stellen, symcrys rechnet
+  sonst mit 10⁻⁵; für Spiegelebenen und 2-zählige Achsen wie früher |Rv − v| < 10⁻⁴), die Wyckoff-Lage des so
+  festgelegten Pols mit 10⁻⁹ (symcrys misst die Toleranz dort anders; sonst widersprächen sich Lage und Lagesymmetrie),
+  das Einrasten
   beim Ziehen (`snapPole`, Bedienung), Pole aus Miller-Indizes im Rahmen der App (`poleOfHKL`, weil `latticeBasis`
   von symcrys im Rahmen von symcrys steht) und aus den zusammenfallenden Polen von symcrys `det` und `mixed`
   (`distinctPoles`, seit symcrys 0.7.0). Als Vertreter einer Lage nimmt `js/kern.js` den Punkt mit den freien Parametern

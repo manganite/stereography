@@ -149,7 +149,7 @@ export function hexSettingOf(uvw) {
   if (uvw[0] * uvw[1] * uvw[2] < 0) R = [R[0], R[2], R[1]];
   // Basisvektoren der hexagonalen Achsen als kubische Richtungen
   const [a1, a2, c] = /** @type {Richtung[]} */ ([sub(R[0], R[1]), sub(R[1], R[2]), add(add(R[0], R[1]), R[2])]);
-  // (hkl) kubisch → (hkl) hexagonal: (h k l)·P mit den Spalten a₁, a₂, c (symcrys, changeOfAxes)
+  // (hkl) kubisch → (hkl) hexagonal: (h k l)·P mit den Spalten a₁, a₂, c (symcrys, CoordinateChange)
   const inHex = kernFlaecheInNeuerBasis(/** @type {Mat3} */ ([0, 1, 2].map((i) => [a1[i], a2[i], c[i]])));
   /** @param {Normale} h @returns {Normale} */
   const toHex = (h) => reduceInt(inHex(h));
@@ -323,7 +323,7 @@ function closeForm(basePlanes, groupId, B, tAux) {
 const KERN_KEY = new Map(POINT_GROUPS.map((g) => [g.id, kernAufstellung(g.id).key]));
 
 /**
- * Bestimmt den Punktgruppentyp (HM-Symbol) zu kartesischen Operationen: die Punktgruppe aus symcrys (`pointGroupOf`), als
+ * Bestimmt den Punktgruppentyp (HM-Symbol) zu kartesischen Operationen: die Punktgruppe aus symcrys (`pointGroup`), als
  * erste Punktgruppe der App mit diesem Schlüssel (Aufstellung A), dazu die Elemente der Operationen (analyzeGroup).
  * @param {Mat3[]} cartOps
  * @returns {{ hm: string, id: string | null, info: Analyse }}

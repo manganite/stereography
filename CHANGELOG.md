@@ -8,7 +8,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Bedienung, Link-Adressen und Speicher bleiben gleich. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 50 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
+- **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Bedienung, Link-Adressen und Speicher bleiben gleich; mit „Flächensymmetrie zeigen“ kann das Muster bei einzelnen Formen an einer anderen, gleichwertigen Ecke der Fläche sitzen. Braucht Safari bzw. iPadOS 16.4 oder neuer. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 50 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
+- **Gemeinsame Grundlage** auf crystallography-common v0.26.0: Werkzeuge für das neue Paket von symcrys.
 - **README:** „Versionen und Releases“ verweist für die Stelle der Version auf den Leitfaden der Familie, Abschn. 9 (crystallography-common#167).
 
 ## [1.22.1] - 2026-11-22

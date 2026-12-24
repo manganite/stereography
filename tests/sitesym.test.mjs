@@ -89,6 +89,17 @@ test('Aufstellungen B und monoklin Achse c: Lagen nach ITA Tab. 10.1.2.2', () =>
   assert.equal(siteOf('-4m2', info, normalize([0, 1, 2])).wy, 'c');
 });
 
+test('Knapp neben einem Element: Lagesymmetrie und Wyckoff-Lage widersprechen sich nicht', () => {
+  const info = buildPointGroup('m-3m');
+  const grad = Math.PI / 180;
+  /** @param {number} rho @param {number} az */
+  const lage = (rho, az) => siteOf('m-3m', info, [Math.sin(rho * grad) * Math.sin(az * grad), Math.sin(rho * grad) * Math.cos(az * grad), Math.cos(rho * grad)]);
+  // 7,6·10⁻⁵ neben der Spiegelebene y = z: allgemein, wie mit |Rv − v| < 10⁻⁴
+  assert.deepEqual([lage(45, 1).mult, lage(45, 1).wy], [48, 'f']);
+  assert.deepEqual([lage(46, 15).mult, lage(46, 15).wy], [48, 'f']);
+  assert.deepEqual([lage(45, 0).mult, lage(45, 0).wy], [12, 'c']);
+});
+
 test('Einrasten: nahe an Spiegelebene bzw. Achse, sonst frei', () => {
   const info = buildPointGroup('m-3m');
   const s1 = snapPole(info, pole(40, 2)); // 2° neben der Spiegelebene ⊥ a

@@ -10,7 +10,7 @@
 
 import {
   CartesianGroup, CartesianOp, CellAngles, CellParameters, CoordinateChange, CrystalClass, CrystalFormType,
-  CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, LatticeSystem, Rational, SymOp, Uvw,
+  CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, LatticeSystem, Rational, SymOp, SymcrysError, Uvw,
 } from '../lib/kern/index.js';
 
 /** @import { Vec3, Mat3, Richtung, Normale } from '../lib/common/js/typen.js' */
@@ -199,16 +199,20 @@ export function kernBlickrichtungen(id) {
 const vektorInKern = (r, v) => /** @type {Vec3} */ (r ? [0, 1, 2].map((j) => r[0][j] * v[0] + r[1][j] * v[1] + r[2][j] * v[2]) : [...v]);
 
 /**
- * Operationen der App als Gruppe von symcrys (ohne Zeitumkehr), je Feld einmal, weil der Aufbau die Gruppe prüft.
- * @type {WeakMap<readonly Mat3[], CartesianGroup>}
+ * Operationen der App als Gruppe von symcrys (ohne Zeitumkehr). Der Aufbau prüft die Gruppe und kostet bei m3̄m rund
+ * 2 ms (manganite/symcrys#412), deshalb wird er nach den Zahlen der Operationen gemerkt: buildCrystal bildet bei jedem
+ * Aufruf neue Felder mit meist denselben Operationen.
+ * @type {Map<string, CartesianGroup>}
  */
-const gruppen = new WeakMap();
+const gruppen = new Map();
 /** @param {readonly Mat3[]} ops */
 function gruppe(ops) {
-  let g = gruppen.get(ops);
+  const kennung = ops.join(';');
+  let g = gruppen.get(kennung);
   if (!g) {
     g = new CartesianGroup(ops.map((m) => new CartesianOp(m)));
-    gruppen.set(ops, g);
+    if (gruppen.size >= 100) gruppen.clear();
+    gruppen.set(kennung, g);
   }
   return g;
 }
@@ -342,7 +346,7 @@ export function kernPolbahn(ops, p) {
 
 /**
  * Punktgruppe beliebiger kartesischer Operationen (z. B. eines verzerrten Kristalls) aus symcrys: ihr Schlüssel oder null.
- * Toleranz die Vorgabe von symcrys (10⁻⁶); die Operationen aus dem Gitter sind auf Rundungsfehler genau orthogonal.
+ * Toleranz die Vorgabe von symcrys (10⁻⁵); die Operationen aus dem Gitter sind auf Rundungsfehler genau orthogonal.
  * @param {readonly Mat3[]} ops
  * @returns {string | null}
  */
@@ -429,12 +433,21 @@ export const kernReziprok = (A) => kopie(new LatticeBasis(A).reciprocal());
 /**
  * Stellen der Operationen W (Gitterbasis), die die Metrik der Zelle A erhalten (WᵀGW = G), aus symcrys. Die Toleranz
  * begrenzt die Einträge von RᵀR − 1 (R kartesisch), ist also relativ (vorher in der App absolut für die Einträge von G).
+ * Liegen die Abweichungen eines fast symmetrischen Gitters um die Toleranz, bilden die erhaltenen Operationen keine
+ * Gruppe (symcrys `NotClosed`); dann gilt die vierfache Toleranz, bis sie eine bilden.
  * @param {Mat3[]} Ws @param {Mat3} A @returns {number[]}
  */
 export function kernRestoperationen(Ws, A) {
   // Der Konstruktor lässt den Typ der Zeitumkehr offen (manganite/symcrys#348): hier Operationen ohne Zeitumkehr.
   const ops = Ws.map((W) => /** @type {PointOp} */ (new SymOp(W)));
-  return [...new LatticeBasis(A).operationsInBravaisGroup(ops, { tolerance: 1e-6 })];
+  const basis = new LatticeBasis(A);
+  for (let tolerance = 1e-6; ; tolerance *= 4) {
+    try {
+      return [...basis.operationsInBravaisGroup(ops, { tolerance })];
+    } catch (e) {
+      if (!(e instanceof SymcrysError && e.kind === 'NotClosed')) throw e;
+    }
+  }
 }
 
 /** Winkel zwischen den Normalen zweier Flächen (hkl) in Grad. @param {Mat3} A @param {Normale} h1 @param {Normale} h2 */

@@ -114,16 +114,8 @@ export function analyzeGroup(ops) {
       axes.push({ dir: e.dir, symbol, centre, mirrorPerp: e.mirror });
     }
   }
-  // polar und piezo erst beim Lesen (einmal) berechnen: beide bauen die Gruppe in symcrys auf (bei m3̄m rund 3 ms),
-  // analyzeGroup läuft aber bei jedem buildCrystal; die Kenndaten nehmen sie aus buildPointGroup.
-  /** @type {boolean | undefined} */
-  let polar;
-  /** @type {boolean | undefined} */
-  let piezo;
   return {
-    ops, order: ops.length, centro, chiral,
-    get polar() { return (polar ??= kernPolar(ops)); },
-    get piezo() { return (piezo ??= kernPiezoelektrisch(ops)); },
+    ops, order: ops.length, centro, chiral, polar: kernPolar(ops), piezo: kernPiezoelektrisch(ops),
     axes, mirrors,
   };
 }
@@ -163,7 +155,7 @@ export function latticeToCart(system) {
 /**
  * Klassen von Blickrichtungen einer Gruppe: Die Positionen im vollen Hermann-Mauguin-Symbol stehen für Klassen
  * äquivalenter Richtungen (ITA A, Tab. 2.1.3.1); Richtungen, Vertreter und Vorzeichen kommen aus symcrys
- * (`symmetryDirections`, js/kern.js), die Bezeichnung (⟨210⟩ statt ⟨1̄10⟩) aus `BLICK_BEZEICHNUNG`. Hier steht nur die
+ * (`symbolPositions`, js/kern.js), die Bezeichnung (⟨210⟩ statt ⟨1̄10⟩) aus `BLICK_BEZEICHNUNG`. Hier steht nur die
  * Zuordnung der Achsen und Spiegelnormalen eines Rahmens zu den Klassen: `axis.cls` = Position, `info.mirrorCls[i]` =
  * Position des i-ten Spiegels (−1: keine). Triklin: [].
  * info: { id, system, axes, mirrors }; toCart: Gitterrichtung [uvw] → kartesische Richtung im Rahmen von

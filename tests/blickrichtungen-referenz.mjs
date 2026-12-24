@@ -1,7 +1,7 @@
 // Referenz für die Blickrichtungen: die Tabellen und die Zuordnung, mit denen die App bis v1.21 ihre Blickrichtungen selbst
 // bestimmte (`directionPositions` und `symmetryDirections` in js/pointgroups.js, `VIEW_FAMILIES` in js/scene.js), hier als
 // unabhängige Herleitung für tests/kern.test.mjs und tests/views.test.mjs (stereography#111). Seither kommen die
-// Richtungen aus symcrys (`symmetryDirections`, über js/kern.js); die App behält nur die Bezeichnungen.
+// Richtungen aus symcrys (`symbolPositions`, über js/kern.js); die App behält nur die Bezeichnungen.
 import { add, normalize, scale } from '../js/linalg.js';
 import { HEX_A, HEX_B } from '../js/kern.js';
 

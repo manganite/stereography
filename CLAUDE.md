@@ -203,16 +203,22 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   die Liste `EXPERIMENTE` von dort.
 
 ### Familie
+- **symcrys in Rust** (Thomas, 24.12.2026, crystallography-common#171): `lib/kern/` ist seit v0.18.1 das Paket von
+  manganite/symcrys (Rust mit WebAssembly), ohne Build-Schritt kopiert; Vite später (crystallography-common#174).
+  Versionsangaben bis 0.8.0 und Verweise auf symcrys-ts in den folgenden Punkten nennen die frühere
+  TypeScript-Bibliothek, aus der die Entscheidungen stammen. Gegenüber ihr: Die Vertreter der Wyckoff-Lagen wählt
+  `js/kern.js` selbst (`PARAMETER`), und die Mindestgrösse einer Zelle rechnet die App aus der Metrik
+  (manganite/symcrys#409). Probleme und Ideen zu symcrys werden dort als Issue erfasst.
 - **Rechenkern symcrys, Rahmen der App** (Thomas, 18.11.2026, crystallography-common#99): Operationen, Eigenschaften
   und Symmetrieelemente der Punktgruppen kommen aus symcrys (`lib/kern/`), aufgerufen nur über `js/kern.js`;
   `buildPointGroup` in `js/pointgroups.js` stellt sie für die App zusammen. Die App behält ihren kartesischen Rahmen
   (hexagonal b ∥ y, symcrys a ∥ x), damit Link-Adressen (`az` von b gezählt) und Bilder gleich bleiben; die Drehung
-  steht an einer Stelle (`js/kern.js`) und folgt aus den beiden Gitterbasen (`latticeBasis` von symcrys und `HEX_A`,
-  `HEX_B`). Die Reihenfolge der Operationen ist die von ITA (Konvention ITC von symcrys; Wahl Thomas): Pole sind
+  steht an einer Stelle (`js/kern.js`) und folgt aus den beiden Gitterbasen (`latticeBasis` der Aufstellung in symcrys und
+  `HEX_A`, `HEX_B`). Die Reihenfolge der Operationen ist die von ITA (Konvention ITC von symcrys; Wahl Thomas): Pole sind
   danach nummeriert, Listen wie die Flächen einer Zone folgen ihr, und in spezieller Lage nennt der Winkelkasten
   unter den gleichwertigen Operationen die zur ersten passende. Achsen und Spiegelnormalen behalten das
   kanonische Vorzeichen der App (`canonicalDir`). Die Blickrichtungen (Positionen des HM-Symbols) kommen aus
-  `symmetryDirections` von symcrys (`kernBlickrichtungen` in `js/kern.js`, #111, Thomas, 21.11.2026: Vertreter und Vorzeichen
+  `symbolPositions` von symcrys (`kernBlickrichtungen` in `js/kern.js`, #111, Thomas, 21.11.2026: Vertreter und Vorzeichen
   von symcrys, z. B. kubisch [11̄1̄] statt [11̄1], trigonal/hexagonal ⟨210⟩ als [1̄10] statt [210]); die App behält die Bezeichnungen
   (`BLICK_BEZEICHNUNG`, ⟨210⟩ statt ITA ⟨1̄10⟩), den Rahmen und die Regel der Ansicht (`viewDirections`, `blickklassen`).
   `blick=1–3` und die Links von plane-groups bleiben gleich (Test in `tests/views.test.mjs`). Die frühere Tabelle der App liegt in
@@ -222,26 +228,28 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
 - **Formen, Bahnen und verzerrte Kristalle aus symcrys** (symcrys 0.7.0, symcrys-ts#24 Punkte 2 und 3; Entscheidungen
   Thomas, 21.11.2026, in der `CLAUDE.md` von symcrys): Die Kristallographie des Formenkatalogs (Wyckoff-Lage,
   Flächensymmetrie, Formtyp, Indexmuster, Flächenzahl, Eigensymmetrie; ITA 2016 Tab. 3.2.3.2 und 3.2.1.3) kommt aus
-  `crystalForms` und `CRYSTAL_FORM_TYPES` (`kernGrundformen`, `KERN_FORMTYPEN` in `js/kern.js`); `js/forms.js` legt sie mit
+  `crystalForms` und `CrystalFormType` (`kernGrundformen`, `KERN_FORMTYPEN` in `js/kern.js`); `js/forms.js` legt sie mit
   den Zeilen aus `js/formen.js` zusammen und bricht ab, wenn symcrys eine andere Kennung `f=` oder Reihenfolge gäbe.
-  Operationen in der Gitterbasis (`latticeOperations`, rahmenunabhängig), Bahnen von Flächen (`orbit`; unter der
+  Operationen in der Gitterbasis (`operations` der Aufstellung, rahmenunabhängig), Bahnen von Flächen (`orbit`; unter der
   Restsymmetrie eines verzerrten Kristalls die Flächen, zu denen eine ihrer Operationen führt, `hklOrbit`), zusammenfallende
-  Pole (`orbitOf`, `distinctPoles` in `js/sitesym.js`), die Bestimmung der Gruppe beliebiger Operationen (`pointGroupOf`;
+  Pole (`CartesianGroup.orbit`, `distinctPoles` in `js/sitesym.js`), die Bestimmung der Gruppe beliebiger Operationen (`pointGroup`;
   `identifyGroup` nennt die erste Punktgruppe der App mit dem Schlüssel, also Aufstellung A) und die Elemente beliebiger
-  Operationen (`describeOperationsOf`) ebenso. In der App bleibt die Darstellung: in `analyzeGroup` das Achsensymbol
+  Operationen (`describeOperations`) ebenso. In der App bleibt die Darstellung: in `analyzeGroup` das Achsensymbol
   der Zeichnung je Richtung und das kanonische Vorzeichen (`canonicalDir`), `det` und „Bild und Spiegelbild fallen
   zusammen“ (`mixed`) in `distinctPoles`, die kleinste ganzzahlige Richtung der Hauptachse (`ganzeRichtung`). Noch in der
   App gerechnet: die Benennung einer beliebigen Flächenmenge, auch einer Grenzform, über ihren Stabilisator in der
   Holoedrie, Flächenzahl, Eigensymmetrie und offen/geschlossen (`auxFormName`; symcrys gibt die Formen je Punktgruppe,
   nicht den Typ einer gegebenen Flächenmenge; symcrys-ts#64) und die Polyeder, Zonenauswahl und Tracht (bleiben in der App
   bis zur 3D-App, crystallography-common#9).
-  `analyzeGroup` liest `polar` wie `piezo` erst beim Lesen (die Bestimmung der Gruppe kostet bei m3̄m rund 1,5 ms).
+  Der Aufbau einer Gruppe in symcrys kostet bei m3̄m rund 2 ms (manganite/symcrys#412); `js/kern.js` merkt sie sich
+  deshalb nach den Zahlen der Operationen, weil `analyzeGroup` bei jedem `buildCrystal` läuft.
 - **Zelle, Metrik und Indizes aus symcrys** (symcrys 0.8.0, symcrys-ts#24 Punkt 4; Thomas, 21.11.2026): Gitter aus den
-  Parametern und zurück (`latticeFromParameters`, `latticeParameters`), Gültigkeit dreier Winkel (`isValidCell` mit
-  `GITTER_MIN` = 0,1 als `minVolumeRatio`), reziproke Basis, Winkel zwischen Flächen, die Restsymmetrie unter der
-  verzerrten Metrik (`residualOperations`, ersetzt `preservesMetric`; die App übergibt die Toleranz so, dass sie wie
-  bisher absolut 10⁻⁶ ist, symcrys rechnet sie relativ zum grössten Eintrag von G),
-  teilerfremde und vier Indizes, Zonenachse und die Umrechnung der Indizes bei einem Achsenwechsel (`changeOfAxes` in
+  Parametern und zurück (`CellParameters`, `LatticeBasis`), Gültigkeit dreier Winkel (`CellAngles.isCell`; die
+  Mindestgrösse `GITTER_MIN` = 0,1 rechnet `kernZelleGueltig` aus der Metrik), reziproke Basis, Winkel zwischen Flächen,
+  die Restsymmetrie unter der verzerrten Metrik (`operationsInBravaisGroup`; die Toleranz 10⁻⁶ begrenzt die Einträge von
+  RᵀR − 1, ist also relativ; vorher galt sie absolut für die Einträge von G. Bilden die erhaltenen Operationen eines fast
+  symmetrischen Gitters keine Gruppe, wird die Toleranz vervierfacht, bis sie eine bilden, weil symcrys sonst abbricht),
+  teilerfremde und vier Indizes, Zonenachse und die Umrechnung der Indizes bei einem Achsenwechsel (`CoordinateChange` in
   `hexSettingOf`), alles über `js/kern.js`. symcrys legt eine Zelle nach dem Standard (a ∥ x, b in der xy-Ebene); die App
   behält ihren Rahmen (c ∥ z, b in der yz-Ebene) und dreht in `kernInRahmenDerApp` (Regel Thomas: weicht eine App vom
   ITC-Standard ab, rechnet die App um, nicht symcrys). `kernGitterparameter` rundet auf 12 Stellen, damit Rundungsrauschen
@@ -251,24 +259,24 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   Die frühere Rechnung liegt in `tests/geometrie-referenz.mjs` und prüft in `tests/kern.test.mjs` die neue. symcrys bricht
   bei Eingaben ab, die früher still ein Ergebnis gaben (Nullvektor oder Bruch in `dirToFour`, `zoneOf`; flaches Gitter in
   `latticeFromParams`); die App übergibt solche nicht, weil Link und Speicher vorher geprüft werden.
-- **Gittersymmetrie aus symcrys** (symcrys 0.6.0): die Gittersymmetrie eines Systems (Kandidaten der Restsymmetrie einer Form, `auxFormName`) kommt seit symcrys 0.6.0 aus `holohedry(crystalFamily(system))` über `kernGittersymmetrie` in `js/kern.js`, trigonal also `6/mmm`; nur die Kennung `2/mb` für das monokline Gitter setzt die App selbst.
+- **Gittersymmetrie aus symcrys** (symcrys 0.6.0): die Gittersymmetrie eines Systems (Kandidaten der Restsymmetrie einer Form, `auxFormName`) kommt seit symcrys 0.6.0 aus `LatticeSystem.holohedry` zur Kristallfamilie über `kernGittersymmetrie` in `js/kern.js`, trigonal also `6/mmm`; nur die Kennung `2/mb` für das monokline Gitter setzt die App selbst.
 - **Piezoelektrisch aus dem Tensormodul von symcrys** (ab symcrys 0.4.0, crystallography-common#74 Punkt 7; seit 0.6.0
-  als benannte Eigenschaft): für die Punktgruppen des Katalogs `allowsProperty(key, 'piezoelectric')` (`kernElemente`),
-  für beliebige Operationen eines verzerrten Kristalls `allowsPropertyOf` über `kernPiezoelektrisch` in `js/kern.js`;
-  rahmenunabhängig, deshalb ohne Drehung. Zentrosymmetrisch, polar, chiral und Laue-Klasse der Katalogeinträge sind seit
-  0.6.0 Felder von `pointGroup()`. `analyzeGroup` berechnet `piezo` erst beim Lesen (Getter): die Prüfung
-  schliesst die Gruppe zuerst ab und kostet bei m3̄m rund 4 ms (symcrys 0.6.0, gemessen 20.11.2026), `analyzeGroup` läuft bei jedem `buildCrystal`, und die
-  Kenndaten nehmen `piezo` aus `buildPointGroup`. Die frühere Charakterformel der App prüft `tests/kern.test.mjs` als
-  unabhängige Referenz, auch im gedrehten Rahmen.
+  als benannte Eigenschaft): `allowsProperty('Piezoelectric')`, für die Punktgruppen des Katalogs an der Klasse
+  (`kernElemente`), für beliebige Operationen eines verzerrten Kristalls an der Gruppe (`kernPiezoelektrisch`);
+  rahmenunabhängig, deshalb ohne Drehung. Die Kenndaten nehmen `piezo` aus `buildPointGroup`. Die frühere
+  Charakterformel der App prüft `tests/kern.test.mjs` als unabhängige Referenz, auch im gedrehten Rahmen.
 - **Lagesymmetrie und Wyckoff-Lagen aus symcrys** (Thomas, 18. und 19.11.2026, symcrys-ts#24 Punkt 1): Lagesymmetrie,
   Multiplizität, Wyckoff-Buchstabe und orientiertes Symbol kommen aus symcrys (`siteSymmetry`, `wyckoffPositions`,
-  `wyckoffPositionOf`, über `js/kern.js`), auch für die Aufstellungen B und monoklin Achse c; die frühere zweite
-  Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 10⁻⁴ für
-  „liegt auf dem Element“ (die Link-Adresse rundet auf 4 Stellen; symcrys rechnet sonst mit 10⁻⁶), das Einrasten
+  `wyckoffPosition`, über `js/kern.js`), auch für die Aufstellungen B und monoklin Achse c; die frühere zweite
+  Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 5·10⁻⁵ für
+  „liegt auf dem Element“ (Abstand des Einheitsvektors vom Element; die Link-Adresse rundet auf 4 Stellen, symcrys rechnet
+  sonst mit 10⁻⁵; je Spiegelebene und 2-zählige Achse wie früher |Rv − v| < 10⁻⁴), die Wyckoff-Lage des so
+  festgelegten Pols mit 10⁻⁹ (symcrys misst die Toleranz dort anders; sonst widersprächen sich Lage und Lagesymmetrie),
+  das Einrasten
   beim Ziehen (`snapPole`, Bedienung), Pole aus Miller-Indizes im Rahmen der App (`poleOfHKL`, weil `latticeBasis`
   von symcrys im Rahmen von symcrys steht) und aus den zusammenfallenden Polen von symcrys `det` und `mixed`
-  (`distinctPoles`, seit symcrys 0.7.0). Die Vertreter der Lagen in symcrys sind ITA-Flächen mit h = 3, k = 2, l = 1; den Startpol der
-  erzeugten Experimente „Polzahl“ nimmt die App deshalb aus ihrem Formkatalog (erste Form der Lage, Darstellung).
+  (`distinctPoles`, seit symcrys 0.7.0). Als Vertreter einer Lage nimmt `js/kern.js` den Punkt mit den freien Parametern
+  `PARAMETER` = (0,3; 0,17; 0,71); den Startpol der erzeugten Experimente „Polzahl“ nimmt die App aus ihrem Formkatalog (erste Form der Lage, Darstellung).
   Für die Aufstellungen B ist das der Pol ihres eigenen Katalogeintrags statt des gedrehten Pols von Aufstellung A;
   der Startpol liegt damit an einem anderen, gleichwertigen Ort derselben Lage (Thomas, 19.11.2026, unter
   „neue Startpole annehmen“ und „alte behalten“). `siteOf` bekommt heute nur die Operationen einer Gruppe des

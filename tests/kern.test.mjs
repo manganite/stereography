@@ -191,10 +191,10 @@ for (const g of POINT_GROUPS) {
     // Die Identität steht zuerst (Ausgangspol: scene.js `gen`, view3d.js, hklOrbit in polyhedra.js)
     assert.ok(gleicheMatrix(app.ops[0], I3()), 'Identität zuerst');
     assert.deepEqual([app.centro, app.chiral, app.polar, app.piezo], [alt.centro, alt.chiral, alt.polar, piezoReferenz(alt.ops)]);
-    // piezoelektrisch aus symcrys (allowsProperty bzw. allowsPropertyOf) gegen die Charakterformel
+    // piezoelektrisch aus symcrys (allowsProperty an Klasse bzw. Gruppe) gegen die Charakterformel
     assert.equal(neu.piezo, piezoReferenz(alt.ops), 'piezoelektrisch (allowsProperty)');
-    assert.equal(analyzeGroup(alt.ops).piezo, piezoReferenz(alt.ops), 'piezoelektrisch (analyzeGroup, allowsPropertyOf)');
-    // analyzeGroup (Elemente aus symcrys describeOperationsOf, polar aus pointGroupOf) wie die Referenz, auch gedreht
+    assert.equal(analyzeGroup(alt.ops).piezo, piezoReferenz(alt.ops), 'piezoelektrisch (analyzeGroup, allowsProperty)');
+    // analyzeGroup (Elemente aus symcrys describeOperations, polar aus isPolar) wie die Referenz, auch gedreht
     wieReferenz(alt.ops, 'analyzeGroup');
     wieReferenz(app.ops, 'analyzeGroup (Operationen aus symcrys)');
     // auch in einem beliebig gedrehten Rahmen (wie die Operationen in Bildschirmkoordinaten, polyhedra.js)
@@ -287,7 +287,7 @@ test('Gitter, Gitterparameter und Gültigkeit aus symcrys gleich der früheren R
   assert.ok(gitter > 1000, `nur ${gitter} gültige Gitter`);
 });
 
-test('Restsymmetrie (residualOperations) gleich der früheren Prüfung WᵀMW = M für gestreckte und freie Gitter', async () => {
+test('Restsymmetrie (operationsInBravaisGroup) gleich der früheren Prüfung WᵀMW = M für gestreckte und freie Gitter', async () => {
   const P = await import('../js/polyhedra.js');
   const R = await import('./geometrie-referenz.mjs');
   const { kernRestoperationen } = await import('../js/kern.js');
@@ -307,6 +307,14 @@ test('Restsymmetrie (residualOperations) gleich der früheren Prüfung WᵀMW = 
   assert.ok(faelle > 300);
 });
 
+test('Fast symmetrisches freies Gitter (von Hand geänderter Link) bricht nicht ab', async () => {
+  const P = await import('../js/polyhedra.js');
+  for (const [be, ga] of [[90.00004, 90], [90.00005, 90.00002], [90.00005, 89.99991]]) {
+    const c = P.buildCrystal({ entryId: 'm-3m:a34', lat: { al: 90, be, ga, ba: 1, ca: 1 }, broken: true });
+    assert.equal(c.faces.length, 6, `β ${be}, γ ${ga}`);
+  }
+});
+
 test('vier Indizes und teilerfremde Indizes aus symcrys gleich der früheren Rechnung', async () => {
   const P = await import('../js/polyhedra.js');
   const R = await import('./geometrie-referenz.mjs');
@@ -317,7 +325,7 @@ test('vier Indizes und teilerfremde Indizes aus symcrys gleich der früheren Rec
   }
 });
 
-test('hexagonale Achsen (changeOfAxes) und Zonenwinkel gleich der früheren Rechnung', async () => {
+test('hexagonale Achsen (CoordinateChange) und Zonenwinkel gleich der früheren Rechnung', async () => {
   const P = await import('../js/polyhedra.js');
   const R = await import('./geometrie-referenz.mjs');
   /** @param {number[]} u @param {number[]} v */

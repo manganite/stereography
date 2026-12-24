@@ -69,7 +69,7 @@ export function canonicalDir(d) {
 
 /**
  * Analysiert eine Liste von Operationen (eine Gruppe) und bestimmt die Symmetrieelemente: Art, Zähligkeit und Achse jeder
- * Operation aus symcrys (`describeOperationsOf`), daraus je Richtung das Achsensymbol der Zeichnung.
+ * Operation aus symcrys (`describeOperations`), daraus je Richtung das Achsensymbol der Zeichnung.
  * Rückgabe: { ops, order, centro, chiral, polar, piezo, axes:[{dir, symbol, centre}], mirrors:[normal] }
  * symbol ∈ '2','3','4','6','-3','-4','-6'
  * @param {Mat3[]} ops
@@ -77,8 +77,8 @@ export function canonicalDir(d) {
  */
 export function analyzeGroup(ops) {
   const beschrieben = kernBeschreibung(ops);
-  const centro = beschrieben.some((d) => d.kind === 'inversion');
-  const chiral = beschrieben.every((d) => d.kind === 'identity' || d.kind === 'rotation');
+  const centro = beschrieben.some((d) => d.kind === 'Inversion');
+  const chiral = beschrieben.every((d) => d.kind === 'Identity' || d.kind === 'Rotation');
 
   /** @type {{ dir: Vec3, rot: Set<number>, rotinv: Set<number>, mirror: boolean }[]} */
   const axisMap = [];
@@ -91,10 +91,10 @@ export function analyzeGroup(ops) {
   };
   for (const d of beschrieben) {
     if (!d.axis) continue; // Identität, Inversion
-    const e = findAxis(/** @type {Vec3} */ ([...d.axis.cartesian]));
-    if (d.kind === 'rotation') e.rot.add(d.order);
-    else if (d.kind === 'mirror') e.mirror = true;
-    else e.rotinv.add(d.order);
+    const e = findAxis(/** @type {Vec3} */ ([...d.axis]));
+    if (d.kind === 'Rotation') e.rot.add(d.n);
+    else if (d.kind === 'Reflection') e.mirror = true;
+    else e.rotinv.add(d.n);
   }
   /** @type {Achse[]} */
   const axes = [];
@@ -114,16 +114,8 @@ export function analyzeGroup(ops) {
       axes.push({ dir: e.dir, symbol, centre, mirrorPerp: e.mirror });
     }
   }
-  // polar und piezo erst beim Lesen (einmal) berechnen: beide bestimmen bzw. schliessen die Gruppe in symcrys (bei m3̄m
-  // rund 1,5 bzw. 4 ms), analyzeGroup läuft aber bei jedem buildCrystal; die Kenndaten nehmen sie aus buildPointGroup.
-  /** @type {boolean | undefined} */
-  let polar;
-  /** @type {boolean | undefined} */
-  let piezo;
   return {
-    ops, order: ops.length, centro, chiral,
-    get polar() { return (polar ??= kernPolar(ops)); },
-    get piezo() { return (piezo ??= kernPiezoelektrisch(ops)); },
+    ops, order: ops.length, centro, chiral, polar: kernPolar(ops), piezo: kernPiezoelektrisch(ops),
     axes, mirrors,
   };
 }
@@ -163,7 +155,7 @@ export function latticeToCart(system) {
 /**
  * Klassen von Blickrichtungen einer Gruppe: Die Positionen im vollen Hermann-Mauguin-Symbol stehen für Klassen
  * äquivalenter Richtungen (ITA A, Tab. 2.1.3.1); Richtungen, Vertreter und Vorzeichen kommen aus symcrys
- * (`symmetryDirections`, js/kern.js), die Bezeichnung (⟨210⟩ statt ⟨1̄10⟩) aus `BLICK_BEZEICHNUNG`. Hier steht nur die
+ * (`symbolPositions`, js/kern.js), die Bezeichnung (⟨210⟩ statt ⟨1̄10⟩) aus `BLICK_BEZEICHNUNG`. Hier steht nur die
  * Zuordnung der Achsen und Spiegelnormalen eines Rahmens zu den Klassen: `axis.cls` = Position, `info.mirrorCls[i]` =
  * Position des i-ten Spiegels (−1: keine). Triklin: [].
  * info: { id, system, axes, mirrors }; toCart: Gitterrichtung [uvw] → kartesische Richtung im Rahmen von

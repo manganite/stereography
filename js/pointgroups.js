@@ -69,7 +69,7 @@ export function canonicalDir(d) {
 
 /**
  * Analysiert eine Liste von Operationen (eine Gruppe) und bestimmt die Symmetrieelemente: Art, Zähligkeit und Achse jeder
- * Operation aus symcrys (`describeOperationsOf`), daraus je Richtung das Achsensymbol der Zeichnung.
+ * Operation aus symcrys (`describeOperations`), daraus je Richtung das Achsensymbol der Zeichnung.
  * Rückgabe: { ops, order, centro, chiral, polar, piezo, axes:[{dir, symbol, centre}], mirrors:[normal] }
  * symbol ∈ '2','3','4','6','-3','-4','-6'
  * @param {Mat3[]} ops
@@ -77,8 +77,8 @@ export function canonicalDir(d) {
  */
 export function analyzeGroup(ops) {
   const beschrieben = kernBeschreibung(ops);
-  const centro = beschrieben.some((d) => d.kind === 'inversion');
-  const chiral = beschrieben.every((d) => d.kind === 'identity' || d.kind === 'rotation');
+  const centro = beschrieben.some((d) => d.kind === 'Inversion');
+  const chiral = beschrieben.every((d) => d.kind === 'Identity' || d.kind === 'Rotation');
 
   /** @type {{ dir: Vec3, rot: Set<number>, rotinv: Set<number>, mirror: boolean }[]} */
   const axisMap = [];
@@ -91,10 +91,10 @@ export function analyzeGroup(ops) {
   };
   for (const d of beschrieben) {
     if (!d.axis) continue; // Identität, Inversion
-    const e = findAxis(/** @type {Vec3} */ ([...d.axis.cartesian]));
-    if (d.kind === 'rotation') e.rot.add(d.order);
-    else if (d.kind === 'mirror') e.mirror = true;
-    else e.rotinv.add(d.order);
+    const e = findAxis(/** @type {Vec3} */ ([...d.axis]));
+    if (d.kind === 'Rotation') e.rot.add(d.n);
+    else if (d.kind === 'Reflection') e.mirror = true;
+    else e.rotinv.add(d.n);
   }
   /** @type {Achse[]} */
   const axes = [];
@@ -114,8 +114,8 @@ export function analyzeGroup(ops) {
       axes.push({ dir: e.dir, symbol, centre, mirrorPerp: e.mirror });
     }
   }
-  // polar und piezo erst beim Lesen (einmal) berechnen: beide bestimmen bzw. schliessen die Gruppe in symcrys (bei m3̄m
-  // rund 1,5 bzw. 4 ms), analyzeGroup läuft aber bei jedem buildCrystal; die Kenndaten nehmen sie aus buildPointGroup.
+  // polar und piezo erst beim Lesen (einmal) berechnen: beide bauen die Gruppe in symcrys auf (bei m3̄m rund 3 ms),
+  // analyzeGroup läuft aber bei jedem buildCrystal; die Kenndaten nehmen sie aus buildPointGroup.
   /** @type {boolean | undefined} */
   let polar;
   /** @type {boolean | undefined} */

@@ -73,13 +73,14 @@ test('gestreckter Würfel = Rhomboeder {101̄1} in 3̄m1 mit c/a = s·√(3/2) (
   const s = 1.45;
   const A = build('m-3m:a34', [1, 1, 1], s);
   const B = build('-3m1:c21', null, 1, { ...LATTICE_DEFAULTS.trigonal, ca: s * Math.sqrt(1.5) });
+  // Kosinus der Flächenwinkel: nahe 0° und 180° verstärkt acos Rundungsfehler auf gut 10⁻⁶°.
   /** @param {Kristall} C */
-  const angles = (C) => {
+  const kosinus = (C) => {
     /** @type {number[]} */
     const out = [];
     for (let i = 0; i < C.faces.length; i++) for (let j = i + 1; j < C.faces.length; j++) {
       const a = C.faces[i].normal, b = C.faces[j].normal;
-      out.push(Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / deg);
+      out.push(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]);
     }
     return out.sort((x, y) => x - y);
   };
@@ -93,7 +94,7 @@ test('gestreckter Würfel = Rhomboeder {101̄1} in 3̄m1 mit c/a = s·√(3/2) (
     return out.map((x) => x / m).sort((x, y) => x - y);
   };
   assert.equal(A.faces.length, B.faces.length);
-  angles(A).forEach((x, i) => assert.ok(near(x, angles(B)[i], 1e-6), 'Flächenwinkel'));
+  kosinus(A).forEach((x, i) => assert.ok(near(x, kosinus(B)[i], 1e-9), 'Flächenwinkel'));
   dists(A).forEach((x, i) => assert.ok(near(x, dists(B)[i], 1e-6), 'Gestalt'));
 });
 

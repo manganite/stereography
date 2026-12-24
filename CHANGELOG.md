@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
+- **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Bedienung, Link-Adressen und Speicher bleiben gleich. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 50 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
 - **README:** „Versionen und Releases“ verweist für die Stelle der Version auf den Leitfaden der Familie, Abschn. 9 (crystallography-common#167).
 
 ## [1.22.1] - 2026-11-22

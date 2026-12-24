@@ -1,5 +1,5 @@
 // Punktgruppen, Lagesymmetrie, Wyckoff-Lagen, Kristallformen, Bahnen und die Bestimmung der Gruppe beliebiger
-// Operationen aus dem Rechenkern symcrys (lib/kern/, crystallography-common#99, symcrys-ts#24). Hier steht nur, was die App
+// Operationen aus dem Rechenkern symcrys (lib/kern/, Rust mit WebAssembly; crystallography-common#99 und #171). Hier steht nur, was die App
 // daraus macht: die Zuordnung ihrer Kennungen (Link `g=`) zu Gruppe und Aufstellung in symcrys, die Umrechnung in
 // den kartesischen Rahmen der App und die Namen der Symmetrieelemente für die Zeichnung.
 //
@@ -9,15 +9,13 @@
 // eine allgemeine Zelle legt symcrys anders als die App (unten, „Geometrie der Zelle und Indizes“).
 
 import {
-  CRYSTAL_FORM_TYPES, allowsProperty, allowsPropertyOf, angleBetweenPlanes, changeOfAxes, crystalFamily, crystalForms,
-  describeOperationsOf, directionToFourIndices, findPointGroup, holohedry, isValidCell, latticeBasis, latticeFromParameters,
-  latticeOperations, latticeParameters, metricTensor, operations, orbit, orbitOf, pointGroup, pointGroupOf, reciprocalBasis, reduceIndices,
-  residualOperations, settings, siteSymmetry, symbol, symmetryDirections, wyckoffPositionOf, wyckoffPositions, zoneAxis,
+  CartesianGroup, CartesianOp, CellAngles, CellParameters, CoordinateChange, CrystalClass, CrystalFormType,
+  CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, LatticeSystem, Rational, SymOp, Uvw,
 } from '../lib/kern/index.js';
 
 /** @import { Vec3, Mat3, Richtung, Normale } from '../lib/common/js/typen.js' */
 /** @import { Gitterparameter } from './polyhedra.js' */
-/** @import { PointGroupKey } from '../lib/kern/index.js' */
+/** @import { CrystalClassSymbol, PointOp, Setting, WyckoffPosition } from '../lib/kern/index.js' */
 
 const S3 = Math.sqrt(3);
 /** Gitterbasis der App bei hexagonalen Achsen: a (kartesisch). @type {Vec3} */
@@ -25,24 +23,31 @@ export const HEX_A = [S3 / 2, -0.5, 0];
 /** Gitterbasis der App bei hexagonalen Achsen: b ∥ y. @type {Vec3} */
 export const HEX_B = [0, 1, 0];
 
+/** @typedef {{ cls: CrystalClass, st: Setting<CrystalClass>, key: CrystalClassSymbol, setting: number }} Aufstellung */
+/** Je Kennung der App einmal gesucht. @type {Map<string, Aufstellung>} */
+const AUFSTELLUNGEN = new Map();
+
 /**
- * Gruppe und Aufstellung in symcrys zu einer Kennung der App. Monoklin: `2b`, `mc` usw. (eindeutige Achse b bzw. c),
- * sonst das Symbol der Aufstellung (`321`, `-4m2`, …). Angenommen wird alles, was `findPointGroup` von symcrys kennt
- * (auch volle Symbole); eine Kennung, die symcrys nicht kennt, ergibt einen Fehler.
+ * Klasse und Aufstellung in symcrys zu einer Kennung der App. Monoklin: `2b`, `mc` usw. (eindeutige Achse b bzw. c),
+ * sonst das Symbol der Aufstellung (`321`, `-4m2`, …). Angenommen wird alles, was symcrys als Symbol kennt (auch volle
+ * Symbole); eine Kennung, die symcrys nicht kennt, ergibt einen Fehler.
  * @param {string} id
- * @returns {{ key: PointGroupKey, setting: number }}
+ * @returns {Aufstellung}
  */
 export function kernAufstellung(id) {
-  const mono = /^(2|m|2\/m)([bc])$/.exec(id);
-  if (mono) {
-    const key = /** @type {PointGroupKey} */ (mono[1]);
-    const s = settings(key).find((x) => x.uniqueAxis === mono[2]);
-    if (s) return { key, setting: s.index };
-  } else {
-    const found = findPointGroup(id);
-    if (found) return found;
+  let a = AUFSTELLUNGEN.get(id);
+  if (!a) {
+    const mono = /^(2|m|2\/m)([bc])$/.exec(id);
+    try {
+      const cls = CrystalClass.of(mono ? mono[1] : id);
+      const st = mono ? cls.settingWith({ uniqueAxis: mono[2] === 'b' ? 'B' : 'C' }) : cls.settingWith({ symbol: id });
+      a = { cls, st, key: cls.symbol(), setting: st.number() };
+    } catch (cause) {
+      throw new Error(`Punktgruppe ${id} fehlt in symcrys`, { cause });
+    }
+    AUFSTELLUNGEN.set(id, a);
   }
-  throw new Error(`Punktgruppe ${id} fehlt in symcrys`);
+  return a;
 }
 
 /** @param {Mat3} a @param {Mat3} b @returns {Mat3} */
@@ -58,7 +63,7 @@ const kopie = (m) => /** @type {Mat3} */ (m.map((r) => [...r]));
  * R ist deshalb eine Drehung um z, und ihre Inverse ist die Transponierte (Test: tests/kern.test.mjs).
  */
 const R_HEX = (() => {
-  const bk = kopie(latticeBasis('hexagonal'));
+  const bk = kopie(CrystalClass.of('6').standardSetting().latticeBasis().basis());
   /** @type {Mat3} */
   const ba = [[HEX_A[0], HEX_B[0], 0], [HEX_A[1], HEX_B[1], 0], [0, 0, 1]];
   // Inverse von bk (Block 2×2 und z)
@@ -68,8 +73,8 @@ const R_HEX = (() => {
   return mal(ba, bkInv);
 })();
 
-/** Rahmen der App für eine Gruppe: Drehung aus dem Rahmen von symcrys oder keine. @param {PointGroupKey} key */
-const rahmen = (key) => (crystalFamily(pointGroup(key).crystalSystem) === 'hexagonal' ? R_HEX : null);
+/** Rahmen der App für eine Klasse: Drehung aus dem Rahmen von symcrys oder keine. @param {CrystalClass} cls */
+const rahmen = (cls) => (CrystalSystem.crystalFamily(cls.crystalSystem()) === 'Hexagonal' ? R_HEX : null);
 
 /**
  * Kennung der Gittersymmetrie zu einer Punktgruppe der App: die Holoedrie ihrer Kristallfamilie aus symcrys, im
@@ -78,12 +83,23 @@ const rahmen = (key) => (crystalFamily(pointGroup(key).crystalSystem) === 'hexag
  * @param {string} id
  */
 export function kernGittersymmetrie(id) {
-  const h = holohedry(crystalFamily(pointGroup(kernAufstellung(id).key).crystalSystem));
+  const h = LatticeSystem.holohedry(CrystalSystem.crystalFamily(kernAufstellung(id).cls.crystalSystem())).symbol();
   return h === '2/m' ? '2/mb' : h;
 }
 
 /** Drehung aus dem Rahmen von symcrys in den der App bei hexagonalen Achsen (für Tests). @returns {Mat3} */
 export const drehungHexagonal = () => kopie(R_HEX);
+
+/** @param {Vec3} v */
+const einheit = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return /** @type {Vec3} */ (v.map((x) => x / n)); };
+/** @param {readonly number[]} v @returns {Vec3} */
+const kopieVektor = (v) => /** @type {Vec3} */ ([...v]);
+/** Richtung [uvw] bzw. Fläche (hkl) von symcrys als Indizes der App. @param {Uvw} d @returns {Richtung} */
+const richtung = (d) => /** @type {Richtung} */ (/** @type {unknown} */ ([...d.indices]));
+/** @param {Hkl} h @returns {Normale} */
+const normale = (h) => /** @type {Normale} */ (/** @type {unknown} */ ([...h.indices]));
+/** Zelle mit a = 1 und den Winkeln der App als Basis von symcrys. @param {number} b @param {number} c @param {Pick<Gitterparameter, 'al' | 'be' | 'ga'>} p */
+const zelle = (b, c, p) => new CellParameters({ a: 1, b, c, alpha: p.al, beta: p.be, gamma: p.ga }).latticeBasis();
 
 /** @param {Mat3 | null} r @param {Mat3} m @returns {Mat3} */
 const matrixInApp = (r, m) => (r ? mal(mal(r, m), transponiert(r)) : m);
@@ -96,20 +112,20 @@ const vektorInApp = (r, v) => /** @type {Vec3} */ (r ? r.map((z) => z[0] * v[0] 
  * @returns {Mat3[]}
  */
 export function kernOperationen(id) {
-  const { key, setting } = kernAufstellung(id);
-  const r = rahmen(key);
-  return operations(key, { setting }).map((o) => matrixInApp(r, kopie(o.matrix)));
+  const { cls, st } = kernAufstellung(id);
+  const r = rahmen(cls);
+  return st.cartesianOperations().map((o) => matrixInApp(r, kopie(o.matrix())));
 }
 
 /**
  * Name eines Symmetrieelements entlang einer Richtung für die Zeichnung: 6 und 4 vor 4̄, 6̄, 3̄, diese vor 3 und 2
  * (die höchste Zähligkeit, die das Symbol der Achse trägt). Null, wenn dort keine Achse liegt.
- * @param {{ rotation: number, rotoinversion: number }} e
+ * @param {number} rotation höchste Zähligkeit einer Drehung (1: keine) @param {number | undefined} rotoinversion
  */
-export function achsensymbol(e) {
-  if (e.rotation === 6 || e.rotation === 4) return String(e.rotation);
-  if (e.rotoinversion) return `-${e.rotoinversion}`;
-  return e.rotation > 1 ? String(e.rotation) : null;
+export function achsensymbol(rotation, rotoinversion) {
+  if (rotation === 6 || rotation === 4) return String(rotation);
+  if (rotoinversion) return `-${rotoinversion}`;
+  return rotation > 1 ? String(rotation) : null;
 }
 
 /**
@@ -119,39 +135,40 @@ export function achsensymbol(e) {
  * @param {string} id
  */
 export function kernElemente(id) {
-  const { key, setting } = kernAufstellung(id);
-  const r = rahmen(key);
-  const gruppe = pointGroup(key);
-  const centro = gruppe.centrosymmetric;
+  const { cls, st } = kernAufstellung(id);
+  const r = rahmen(cls);
+  const centro = cls.isCentrosymmetric();
+  const basis = st.latticeBasis();
   /** @type {{ dir: Vec3, symbol: string, centre: boolean, mirrorPerp: boolean, cls: number }[]} */
   const axes = [];
   /** @type {Vec3[]} */
   const mirrors = [];
   /** @type {number[]} */
   const mirrorCls = [];
-  const klassen = symmetryDirections(key, { setting }).map((p, k) => {
+  const klassen = st.symbolPositions().map((p, k) => {
     /** @type {typeof axes} */
     const kAxes = [];
     /** @type {Vec3[]} */
     const kMirrors = [];
-    for (const d of p.directions) {
-      const dir = vektorInApp(r, d.cartesian);
-      const s = achsensymbol(d);
-      if (s) kAxes.push({ dir, symbol: s, centre: centro && !s.startsWith('-'), mirrorPerp: d.mirror, cls: k });
-      if (d.mirror) kMirrors.push(dir);
-    }
+    const dirs = p.directions.map((d) => vektorInApp(r, einheit(kopieVektor(basis.direction(d.direction())))));
+    p.directions.forEach((d, i) => {
+      const dir = dirs[i];
+      const s = achsensymbol(d.rotation() ?? 1, d.rotoinversion());
+      if (s) kAxes.push({ dir, symbol: s, centre: centro && !s.startsWith('-'), mirrorPerp: d.hasMirror(), cls: k });
+      if (d.hasMirror()) kMirrors.push(dir);
+    });
     axes.push(...kAxes);
     mirrors.push(...kMirrors);
     mirrorCls.push(...kMirrors.map(() => k));
     return {
-      pos: k, dirs: p.directions.map((d) => vektorInApp(r, d.cartesian)),
-      gitter: p.directions.map((d) => /** @type {Richtung} */ (/** @type {unknown} */ ([...d.lattice]))),
+      pos: k, dirs,
+      gitter: p.directions.map((d) => richtung(d.direction())),
       hm: p.symbol ?? null, axes: kAxes, mirrors: kMirrors,
     };
   });
   return {
-    centro, chiral: gruppe.chiral, polar: gruppe.polar, piezo: allowsProperty(key, 'piezoelectric'), laue: gruppe.laueClass,
-    full: symbol(key, { setting, form: 'full' }), sf: symbol(key, { form: 'schoenflies' }),
+    centro, chiral: cls.isEnantiomorphic(), polar: cls.isPolar(), piezo: cls.allowsProperty('Piezoelectric'),
+    laue: cls.laueClass().symbol(), full: st.fullSymbol(), sf: cls.schoenfliesSymbol(),
     axes, mirrors, mirrorCls, klassen,
   };
 }
@@ -160,7 +177,7 @@ export function kernElemente(id) {
 const BLICKRICHTUNGEN = new Map();
 
 /**
- * Blickrichtungen einer Punktgruppe der App aus symcrys (`symmetryDirections`, ITA Tab. 2.1.3.1): je Position des vollen
+ * Blickrichtungen einer Punktgruppe der App aus symcrys (`symbolPositions`, ITA Tab. 2.1.3.1): je Position des vollen
  * Symbols die Richtungen als Gitterrichtungen [uvw] mit Vertreter, Vorzeichen und Reihenfolge von symcrys, und das Symbol
  * der Position (null, wenn es keines gibt). Der Rahmen steckt nicht darin: Gitterrichtungen gelten in jeder Gitterbasis.
  * Triklin: keine.
@@ -170,9 +187,8 @@ const BLICKRICHTUNGEN = new Map();
 export function kernBlickrichtungen(id) {
   let b = BLICKRICHTUNGEN.get(id);
   if (!b) {
-    const { key, setting } = kernAufstellung(id);
-    b = symmetryDirections(key, { setting }).map((p) => ({
-      gitter: p.directions.map((d) => /** @type {Richtung} */ (/** @type {unknown} */ ([...d.lattice]))), hm: p.symbol ?? null,
+    b = kernAufstellung(id).st.symbolPositions().map((p) => ({
+      gitter: p.directions.map((d) => richtung(d.direction())), hm: p.symbol ?? null,
     }));
     BLICKRICHTUNGEN.set(id, b);
   }
@@ -183,19 +199,27 @@ export function kernBlickrichtungen(id) {
 const vektorInKern = (r, v) => /** @type {Vec3} */ (r ? [0, 1, 2].map((j) => r[0][j] * v[0] + r[1][j] * v[1] + r[2][j] * v[2]) : [...v]);
 
 /**
- * Operationen der App als Operationen von symcrys (`{ matrix }`: die kristallographische Schnittstelle kennt keine
- * Zeitumkehr), je Feld einmal, damit symcrys seine Produkte je Feld zwischenspeichert.
- * @type {WeakMap<readonly Mat3[], { matrix: Mat3 }[]>}
+ * Operationen der App als Gruppe von symcrys (ohne Zeitumkehr), je Feld einmal, weil der Aufbau die Gruppe prüft.
+ * @type {WeakMap<readonly Mat3[], CartesianGroup>}
  */
-const umhuellte = new WeakMap();
+const gruppen = new WeakMap();
+/** @param {readonly Mat3[]} ops */
+function gruppe(ops) {
+  let g = gruppen.get(ops);
+  if (!g) {
+    g = new CartesianGroup(ops.map((m) => new CartesianOp(m)));
+    gruppen.set(ops, g);
+  }
+  return g;
+}
 
 /**
  * Piezoelektrisch unter beliebigen Operationen (auch denen eines verzerrten Kristalls) aus symcrys: ob die benannte
- * Eigenschaft `'piezoelectric'` erlaubt ist (polarer Tensor dritter Stufe, symmetrisch in j, k). Rahmenunabhängig.
+ * Eigenschaft `'Piezoelectric'` erlaubt ist (polarer Tensor dritter Stufe, symmetrisch in j, k). Rahmenunabhängig.
  * @param {readonly Mat3[]} ops
  */
 export function kernPiezoelektrisch(ops) {
-  return allowsPropertyOf(ops.map((m) => ({ matrix: m })), 'piezoelectric');
+  return gruppe(ops).allowsProperty('Piezoelectric');
 }
 
 /**
@@ -206,58 +230,85 @@ export function kernPiezoelektrisch(ops) {
  * @returns {{ stab: number[], p: Vec3 }}
  */
 export function kernLagesymmetrie(ops, p, toleranz) {
-  let umhuellt = umhuellte.get(ops);
-  if (!umhuellt) {
-    umhuellt = ops.map((m) => ({ matrix: m }));
-    umhuellte.set(ops, umhuellt);
-  }
-  const s = siteSymmetry(umhuellt, p, { tolerance: toleranz });
-  return { stab: [...s.operations], p: /** @type {Vec3} */ ([...s.direction]) };
+  const s = gruppe(ops).siteSymmetry(p, { tolerance: toleranz });
+  return { stab: [...s.operations], p: kopieVektor(s.site) };
+}
+
+/** Ob eine Lage der Ursprung ist (kein Parameter, alles null): er ist keine Lage eines Pols. @param {WyckoffPosition} w */
+const istUrsprung = (w) => {
+  const c = w.coordinates()[0];
+  return c.linear.every((z) => z.every((x) => x === 0)) && c.constant.every((x) => x.isZero());
+};
+/** Werte der freien Parameter x, y, z eines Vertreters: so gewählt, dass er auf keinem weiteren Element liegt. */
+const PARAMETER = [0.3, 0.17, 0.71];
+/** @param {Mat3 | null} r @param {LatticeBasis} basis @param {WyckoffPosition} w @returns {Vec3} */
+function vertreter(r, basis, w) {
+  const c = w.coordinates()[0];
+  const v = c.linear.map((z, i) => z[0] * PARAMETER[0] + z[1] * PARAMETER[1] + z[2] * PARAMETER[2] + c.constant[i].toNumber());
+  return vektorInApp(r, einheit(kopieVektor(basis.direction(v))));
 }
 
 /**
- * Wyckoff-Lagen einer Punktgruppe der App aus symcrys (ITA, Konvention ITC), Vertreter im Rahmen der App. stab: Indizes
- * der Lagesymmetrie des Vertreters in `kernOperationen(id)` (dieselbe Reihenfolge wie in symcrys).
+ * Wyckoff-Lagen einer Punktgruppe der App aus symcrys (ITA, Konvention ITC) ohne den Ursprung. rep: ein Punkt der Lage
+ * (freie Parameter `PARAMETER`, Gitterbasis von symcrys) als Richtung im Rahmen der App. stab: Indizes der
+ * Lagesymmetrie in `kernOperationen(id)` (dieselbe Reihenfolge wie in symcrys).
  * @param {string} id
  * @returns {{ wy: string, fs: string, mult: number, rep: Vec3, stab: number[] }[]}
  */
 export function kernWyckoffLagen(id) {
-  const { key, setting } = kernAufstellung(id);
-  const r = rahmen(key);
-  return wyckoffPositions(key, { setting }).map((w) => ({
-    wy: w.letter, fs: w.siteSymmetry, mult: w.multiplicity, rep: vektorInApp(r, w.representative.cartesian),
-    stab: [...w.siteSymmetryOperations],
+  const { cls, st } = kernAufstellung(id);
+  const r = rahmen(cls);
+  const basis = st.latticeBasis();
+  return st.wyckoffPositions().filter((w) => !istUrsprung(w)).map((w) => ({
+    wy: w.letter(), fs: w.siteSymmetrySymbol(), mult: w.multiplicity(), rep: vertreter(r, basis, w),
+    stab: [...w.siteSymmetryOperations()],
   }));
 }
 
 /**
- * Wyckoff-Lage einer Richtung (Rahmen der App) in einer Punktgruppe der App, aus symcrys.
+ * Wyckoff-Lage einer Richtung (Rahmen der App) in einer Punktgruppe der App, aus symcrys. symcrys erwartet Koordinaten
+ * in der Gitterbasis; sie folgen aus der reziproken Basis (Spalten a*, b*, c*).
  * @param {string} id @param {Vec3} p @param {number} toleranz
  * @returns {{ wy: string, fs: string }}
  */
 export function kernWyckoffLageVon(id, p, toleranz) {
-  const { key, setting } = kernAufstellung(id);
-  const w = wyckoffPositionOf(key, vektorInKern(rahmen(key), p), { setting, tolerance: toleranz });
-  return { wy: w.letter, fs: w.siteSymmetry };
+  const { cls, st } = kernAufstellung(id);
+  const B = st.latticeBasis().reciprocal();
+  const q = vektorInKern(rahmen(cls), p);
+  const x = [0, 1, 2].map((j) => B[0][j] * q[0] + B[1][j] * q[1] + B[2][j] * q[2]);
+  const w = st.wyckoffPosition(x, { tolerance: toleranz });
+  return { wy: w.letter(), fs: w.siteSymmetrySymbol() };
 }
 
 /**
  * Grundformen einer Punktgruppe der App aus symcrys (ITA 2016, Tab. 3.2.3.2), in der Reihenfolge von ITA: je Wyckoff-Lage
  * die Grundformen (Grenzformen nimmt der Katalog nicht auf). sym: Indexmuster in der Schreibweise der App (`hhl (h<l)`,
- * `h0-hl`), type: Nummer der Form (ITA Tab. 3.2.1.3).
+ * `h0-hl`), type: Nummer der Form (ITA Tab. 3.2.1.3, die Reihenfolge von `CrystalFormType.ALL`).
  * @param {string} id
  * @returns {{ wy: string, fs: string, type: number, sym: string, mult: number }[]}
  */
 export function kernGrundformen(id) {
-  const { key, setting } = kernAufstellung(id);
-  return crystalForms(key, { setting }).filter((f) => f.basic).map((f) => ({
-    wy: f.letter, fs: f.siteSymmetry, type: f.formType, mult: f.multiplicity,
-    sym: f.millerIndices.replace(/,/g, '') + (f.condition ? ` (${f.condition.replace(/\|/g, '')})` : ''),
-  }));
+  return kernAufstellung(id).st.crystalForms().filter((f) => f.isBasic()).map((f) => {
+    const t = f.formType();
+    const muster = f.millerIndices().toString().replace(/,/g, '');
+    // Die Bedingung |h| < |l| bzw. |h| > |l| hat nur hhl (kubisch); CrystalFormType nennt sie für die Form.
+    const bedingung = muster === 'hhl' ? CrystalFormType.hhlCondition(t) : undefined;
+    return {
+      wy: f.letter(), fs: f.faceSymmetrySymbol(), type: CrystalFormType.ALL.indexOf(t) + 1,
+      sym: muster + (bedingung ? (bedingung === 'HSmaller' ? ' (h<l)' : ' (h>l)') : ''), mult: f.multiplicity(),
+    };
+  });
 }
 
-/** Flächenzahl und Eigensymmetrie der 47 Formen (ITA Tab. 3.2.1.3) aus symcrys, nach Nummer. @type {Record<number, { faces: number, eig: string }>} */
-export const KERN_FORMTYPEN = Object.fromEntries(CRYSTAL_FORM_TYPES.map((t) => [t.number, { faces: t.faces, eig: t.eigensymmetry }]));
+/**
+ * Flächenzahl und Eigensymmetrie der 47 Formen (ITA Tab. 3.2.1.3) aus symcrys, nach Nummer. symcrys nennt die
+ * Eigensymmetrie als Klasse (`-6m2`), die App die Aufstellung der Tabelle (`-62m`).
+ * @type {Record<number, { faces: number, eig: string }>}
+ */
+export const KERN_FORMTYPEN = Object.fromEntries(CrystalFormType.ALL.map((t, i) => {
+  const e = Eigensymmetry.format(CrystalFormType.eigensymmetry(t));
+  return [i + 1, { faces: CrystalFormType.faces(t), eig: e === '-6m2' ? '-62m' : e }];
+}));
 
 /**
  * Ganzzahlige Operationen einer Punktgruppe der App in der Gitterbasis (Konvention ITC, Reihenfolge wie `kernOperationen`).
@@ -266,8 +317,7 @@ export const KERN_FORMTYPEN = Object.fromEntries(CRYSTAL_FORM_TYPES.map((t) => [
  * @returns {Mat3[]}
  */
 export function kernGitterOperationen(id) {
-  const { key, setting } = kernAufstellung(id);
-  return latticeOperations(key, { setting }).map((o) => kopie(o.matrix));
+  return kernAufstellung(id).st.operations().map((o) => kopie(o.linearPart()));
 }
 
 /**
@@ -277,8 +327,7 @@ export function kernGitterOperationen(id) {
  * @returns {{ hkl: Normale, ops: number[] }[]}
  */
 export function kernFlaechenbahn(id, hkl) {
-  const { key, setting } = kernAufstellung(id);
-  return orbit(key, { hkl }, { setting }).map((f) => ({ hkl: /** @type {Normale} */ ([...f.hkl]), ops: [...f.operations] }));
+  return kernAufstellung(id).st.orbit(new Hkl(...hkl)).map((f) => ({ hkl: normale(f.image), ops: [...f.operations] }));
 }
 
 /**
@@ -288,36 +337,35 @@ export function kernFlaechenbahn(id, hkl) {
  * @returns {{ p: Vec3, ops: number[] }[]}
  */
 export function kernPolbahn(ops, p) {
-  return orbitOf(ops.map((m) => ({ matrix: m })), p).map((q) => ({ p: /** @type {Vec3} */ ([...q.direction]), ops: [...q.operations] }));
+  return gruppe(ops).orbit(p, { tolerance: 1e-6 }).map((q) => ({ p: kopieVektor(q.image), ops: [...q.operations] }));
 }
 
 /**
  * Punktgruppe beliebiger kartesischer Operationen (z. B. eines verzerrten Kristalls) aus symcrys: ihr Schlüssel oder null.
  * Toleranz die Vorgabe von symcrys (10⁻⁶); die Operationen aus dem Gitter sind auf Rundungsfehler genau orthogonal.
  * @param {readonly Mat3[]} ops
- * @returns {PointGroupKey | null}
+ * @returns {string | null}
  */
 export function kernGruppeVon(ops) {
-  return pointGroupOf(ops.map((m) => ({ matrix: m })))?.key ?? null;
+  return gruppe(ops).pointGroup()?.key().symbol() ?? null;
 }
 
 /**
- * Polar unter beliebigen Operationen einer Gruppe (z. B. eines verzerrten Kristalls): das Feld `polar` der Punktgruppe, die
- * symcrys zu ihnen bestimmt (eine Richtung bleibt unter allen Operationen erhalten).
+ * Polar unter beliebigen Operationen einer Gruppe (z. B. eines verzerrten Kristalls): eine Richtung bleibt unter allen
+ * Operationen erhalten.
  * @param {readonly Mat3[]} ops
  */
 export function kernPolar(ops) {
-  const key = kernGruppeVon(ops);
-  return key ? pointGroup(key).polar : false;
+  return gruppe(ops).isPolar();
 }
 
 /**
- * Die Operationen einer beliebigen Liste geometrisch beschrieben (symcrys `describeOperationsOf`): Art, Zähligkeit,
- * kartesische Achse (erste von null verschiedene Komponente positiv) und Drehsinn.
+ * Die Operationen einer beliebigen Liste geometrisch beschrieben (symcrys `describeOperations`): Art `kind`, Zähligkeit
+ * `n`, kartesische Achse `axis` (Identität und Inversion ohne) und Drehsinn.
  * @param {readonly Mat3[]} ops
  */
 export function kernBeschreibung(ops) {
-  return describeOperationsOf(ops.map((m) => ({ matrix: m })));
+  return gruppe(ops).describeOperations();
 }
 
 // ---- Geometrie der Zelle und Indizes (symcrys 0.8.0, symcrys-ts#24 Punkt 4) ----
@@ -326,9 +374,6 @@ export function kernBeschreibung(ops) {
 // die yz-Ebene (bei hexagonalen Achsen also b ∥ y wie HEX_B). Die App behält ihren Rahmen (Link-Adressen, Bilder);
 // die Drehung folgt aus der Basis selbst: z ∥ c, y in der Ebene von b und c, x = y × z (Thomas, 21.11.2026: weicht eine
 // App vom ITC-Standard ab, rechnet die App um, nicht symcrys).
-
-/** @param {Vec3} v */
-const einheit = (v) => { const n = Math.hypot(v[0], v[1], v[2]); return /** @type {Vec3} */ (v.map((x) => x / n)); };
 
 /**
  * Basis einer Zelle (Spalten a, b, c) aus symcrys im Rahmen der App: c ∥ z, b in der yz-Ebene mit y > 0, a mit x > 0.
@@ -352,7 +397,7 @@ export function kernInRahmenDerApp(A) {
  * @returns {Mat3}
  */
 export function kernGitter(p) {
-  return kernInRahmenDerApp(kopie(latticeFromParameters({ a: 1, b: p.ba, c: p.ca, alpha: p.al, beta: p.be, gamma: p.ga })));
+  return kernInRahmenDerApp(kopie(zelle(p.ba, p.ca, p).basis()));
 }
 
 /** Auf 12 Stellen nach dem Komma gerundet: entfernt Rundungsrauschen der Drehung (sonst läge c/a = 6 knapp über dem Regler). @param {number} x */
@@ -360,7 +405,8 @@ const glatt = (x) => Math.round(x * 1e12) / 1e12 + 0;
 
 /** Parameter der App (b/a, c/a, α, β, γ) einer Gittermatrix, auf 12 Stellen gerundet. @param {Mat3} A @returns {Gitterparameter} */
 export function kernGitterparameter(A) {
-  const q = latticeParameters(A);
+  // Eine 3×3-Basis hat die sechs Parameter einer räumlichen Zelle.
+  const q = /** @type {CellParameters} */ (new LatticeBasis(A).parameters());
   return { ba: glatt(q.b / q.a), ca: glatt(q.c / q.a), al: glatt(q.alpha), be: glatt(q.beta), ga: glatt(q.gamma) };
 }
 
@@ -368,42 +414,50 @@ export function kernGitterparameter(A) {
  * Ergeben die drei Winkel eine Zelle mit V/(abc) ≥ min?
  * @param {Pick<Gitterparameter, 'al' | 'be' | 'ga'>} p @param {number} min
  */
-export const kernZelleGueltig = (p, min) => isValidCell({ alpha: p.al, beta: p.be, gamma: p.ga }, { minVolumeRatio: min });
+export function kernZelleGueltig(p, min) {
+  if (!new CellAngles({ alpha: p.al, beta: p.be, gamma: p.ga }).isCell()) return false;
+  // symcrys prüft keine Mindestgrösse (manganite/symcrys#409); V/(abc) ist die Wurzel aus det G bei a = b = c = 1.
+  const G = zelle(1, 1, p).metric();
+  const det = G[0][0] * (G[1][1] * G[2][2] - G[1][2] * G[2][1]) - G[0][1] * (G[1][0] * G[2][2] - G[1][2] * G[2][0])
+    + G[0][2] * (G[1][0] * G[2][1] - G[1][1] * G[2][0]);
+  return Math.sqrt(det) >= min;
+}
 
 /** Reziproke Basis B = A⁻ᵀ (Spalten a*, b*, c*). @param {Mat3} A @returns {Mat3} */
-export const kernReziprok = (A) => kopie(reciprocalBasis(A));
+export const kernReziprok = (A) => kopie(new LatticeBasis(A).reciprocal());
 
 /**
- * Stellen der Operationen W (Gitterbasis), die die Metrik der Zelle A erhalten (WᵀGW = G). Die Toleranz ist wie bisher in
- * der App absolut 10⁻⁶ (a = 1); symcrys rechnet sie relativ zum grössten Eintrag von G, deshalb wird sie umgerechnet,
- * sonst wäre sie bei c/a = 6 bis zu 36-mal weiter.
+ * Stellen der Operationen W (Gitterbasis), die die Metrik der Zelle A erhalten (WᵀGW = G), aus symcrys. Die Toleranz
+ * begrenzt die Einträge von RᵀR − 1 (R kartesisch), ist also relativ (vorher in der App absolut für die Einträge von G).
  * @param {Mat3[]} Ws @param {Mat3} A @returns {number[]}
  */
 export function kernRestoperationen(Ws, A) {
-  const ops = Ws.map((matrix) => ({ matrix }));
-  const groesster = Math.max(...metricTensor(A).flat().map(Math.abs));
-  const kept = new Set(residualOperations(ops, A, { tolerance: 1e-6 / groesster }));
-  return ops.map((op, i) => (kept.has(op) ? i : -1)).filter((i) => i >= 0);
+  // Der Konstruktor lässt den Typ der Zeitumkehr offen (manganite/symcrys#348): hier Operationen ohne Zeitumkehr.
+  const ops = Ws.map((W) => /** @type {PointOp} */ (new SymOp(W)));
+  return [...new LatticeBasis(A).operationsInBravaisGroup(ops, { tolerance: 1e-6 })];
 }
 
 /** Winkel zwischen den Normalen zweier Flächen (hkl) in Grad. @param {Mat3} A @param {Normale} h1 @param {Normale} h2 */
-export const kernFlaechenwinkel = (A, h1, h2) => angleBetweenPlanes(A, h1, h2);
+export const kernFlaechenwinkel = (A, h1, h2) => new LatticeBasis(A).angleBetweenFaces(new Hkl(...h1), new Hkl(...h2));
 
 /** Teilerfremde Indizes aus ganzen Zahlen (sonst Fehler), Vorzeichen bleibt; nur Nullen bleiben Nullen. @template {number[]} T @param {T} v @returns {T} */
-export const kernTeilerfremd = (v) => /** @type {T} */ (v.every((x) => x === 0) ? v.map(() => 0) : reduceIndices(v));
+export const kernTeilerfremd = (v) => /** @type {T} */ (v.every((x) => x === 0) ? v.map(() => 0) : [...new Hkl(...v).reduced().indices]);
 
 /** Richtung [uvw] als [UVTW]. @param {Richtung} uvw */
-export const kernVierIndizes = (uvw) => /** @type {[number, number, number, number]} */ ([...directionToFourIndices(uvw)]);
+export const kernVierIndizes = (uvw) => /** @type {[number, number, number, number]} */ ([...new Uvw(...uvw).toUvtw().indices()]);
 
 /** Zonenachse zweier Flächen (h₁ × h₂, teilerfremd) oder null bei parallelen Flächen. @param {Normale} h1 @param {Normale} h2 */
-export const kernZonenachse = (h1, h2) => /** @type {Richtung | null} */ (zoneAxis(h1, h2));
+export function kernZonenachse(h1, h2) {
+  const achse = new Hkl(...h1).zoneAxis(new Hkl(...h2));
+  return achse ? richtung(achse) : null;
+}
 
 /**
  * Indizes einer Fläche in einer neuen Basis (a′, b′, c′) = (a, b, c)·P: (h′ k′ l′) = (h k l)·P.
  * @param {Mat3} P Spalten: die neuen Basisvektoren in der alten Basis
  */
 export function kernFlaecheInNeuerBasis(P) {
-  const { plane } = changeOfAxes(P);
+  const wechsel = CoordinateChange.fromLinear(P.map((z) => z.map((x) => Rational.fromNumber(x))));
   /** @param {Normale} h @returns {Normale} */
-  return (h) => /** @type {Normale} */ ([0, 1, 2].map((i) => plane[i][0] * h[0] + plane[i][1] * h[1] + plane[i][2] * h[2] + 0));
+  return (h) => /** @type {Normale} */ (wechsel.face(new Hkl(...h)).map((q) => q.toNumber() + 0));
 }

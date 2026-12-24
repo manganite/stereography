@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.22.2] - 2026-12-24
+
 ### Geändert
 
 - **Rechenkern** auf symcrys v0.18.1: in Rust neu geschrieben, als WebAssembly (crystallography-common#171). Bedienung, Link-Adressen und Speicher bleiben gleich; mit „Flächensymmetrie zeigen“ kann das Muster bei einzelnen Formen an einer anderen Ecke der Fläche sitzen. Braucht Safari bzw. iPadOS 16.4 oder neuer. Beim ersten Aufruf lädt der Rechenkern rund 1,3 MB (komprimiert) statt rund 50 KB; danach kommt die App wie bisher aus dem Offline-Speicher.
@@ -489,7 +491,8 @@ Erste Version mit Versionsnummer. Sie fasst den Stand nach den Pull Requests #1 
 - **Offline-Betrieb:** Service Worker hält alle Dateien vor; die App läuft nach dem ersten Aufruf auch ohne Netz, auch als Web-App auf dem Homescreen.
 - Versionsnummer im Fuss der App, automatische Tests (GitHub Actions) und Veröffentlichung über Release-Tags.
 
-[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.1...HEAD
+[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.2...HEAD
+[1.22.2]: https://github.com/manganite/stereography/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/manganite/stereography/compare/v1.22.0...v1.22.1
 [1.22.0]: https://github.com/manganite/stereography/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/manganite/stereography/compare/v1.20.0...v1.21.0

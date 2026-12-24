@@ -27,7 +27,7 @@ export const SNAP_AXIS = 4 * deg;
 export const SNAP_MIRROR = 3 * deg;
 /**
  * Toleranz für „liegt auf dem Element“: Abstand des Einheitsvektors vom Element (symcrys). Sie deckt die Rundung der
- * Link-Adresse auf 4 Stellen ab (rund 10⁻⁶) und entspricht für Spiegelebenen und 2-zählige Achsen dem früheren Mass
+ * Link-Adresse auf 4 Stellen ab (rund 10⁻⁶) und entspricht je Spiegelebene und 2-zählige Achse dem früheren Mass
  * |Rv − v| < 10⁻⁴.
  */
 const ON_TOL = 5e-5;

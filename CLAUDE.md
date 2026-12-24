@@ -248,7 +248,7 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   Mindestgrösse `GITTER_MIN` = 0,1 rechnet `kernZelleGueltig` aus der Metrik), reziproke Basis, Winkel zwischen Flächen,
   die Restsymmetrie unter der verzerrten Metrik (`operationsInBravaisGroup`; die Toleranz 10⁻⁶ begrenzt die Einträge von
   RᵀR − 1, ist also relativ; vorher galt sie absolut für die Einträge von G. Bilden die erhaltenen Operationen eines fast
-  symmetrischen Gitters keine Gruppe, gilt die vierfache Toleranz, weil symcrys sonst abbricht),
+  symmetrischen Gitters keine Gruppe, wird die Toleranz vervierfacht, bis sie eine bilden, weil symcrys sonst abbricht),
   teilerfremde und vier Indizes, Zonenachse und die Umrechnung der Indizes bei einem Achsenwechsel (`CoordinateChange` in
   `hexSettingOf`), alles über `js/kern.js`. symcrys legt eine Zelle nach dem Standard (a ∥ x, b in der xy-Ebene); die App
   behält ihren Rahmen (c ∥ z, b in der yz-Ebene) und dreht in `kernInRahmenDerApp` (Regel Thomas: weicht eine App vom
@@ -270,7 +270,7 @@ und Speicher noch nicht stabil, Leitfaden Abschn. 8; Thomas, 11.11.2026, crystal
   `wyckoffPosition`, über `js/kern.js`), auch für die Aufstellungen B und monoklin Achse c; die frühere zweite
   Angabe `ALT_SETTINGS` ist entfallen. In `js/sitesym.js` bleibt, was die App daraus macht: die Toleranz 5·10⁻⁵ für
   „liegt auf dem Element“ (Abstand des Einheitsvektors vom Element; die Link-Adresse rundet auf 4 Stellen, symcrys rechnet
-  sonst mit 10⁻⁵; für Spiegelebenen und 2-zählige Achsen wie früher |Rv − v| < 10⁻⁴), die Wyckoff-Lage des so
+  sonst mit 10⁻⁵; je Spiegelebene und 2-zählige Achse wie früher |Rv − v| < 10⁻⁴), die Wyckoff-Lage des so
   festgelegten Pols mit 10⁻⁹ (symcrys misst die Toleranz dort anders; sonst widersprächen sich Lage und Lagesymmetrie),
   das Einrasten
   beim Ziehen (`snapPole`, Bedienung), Pole aus Miller-Indizes im Rahmen der App (`poleOfHKL`, weil `latticeBasis`

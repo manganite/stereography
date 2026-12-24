@@ -335,8 +335,10 @@ export function kernFlaechenbahn(id, hkl) {
 }
 
 /**
- * Bahn einer Richtung (Pol) unter beliebigen Operationen aus symcrys: zusammenfallende Bilder zusammengefasst (Abstand
- * unter 10⁻⁶), je Pol der Einheitsvektor und die Indizes der Operationen dorthin. Rahmenunabhängig.
+ * Bahn einer Richtung (Pol) unter den Operationen einer Gruppe aus symcrys: zusammenfallende Bilder zusammengefasst (Abstand
+ * unter 10⁻⁶), je Pol der Einheitsvektor und die Indizes der Operationen dorthin. Rahmenunabhängig. Die App übergibt nur die
+ * exakten Gruppen des Katalogs; bei den Operationen eines fast symmetrischen Gitters kann 10⁻⁶ unter deren Abweichung
+ * liegen, dann bricht symcrys ab.
  * @param {readonly Mat3[]} ops @param {Vec3} p
  * @returns {{ p: Vec3, ops: number[] }[]}
  */

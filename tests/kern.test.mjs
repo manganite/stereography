@@ -191,9 +191,9 @@ for (const g of POINT_GROUPS) {
     // Die Identität steht zuerst (Ausgangspol: scene.js `gen`, view3d.js, hklOrbit in polyhedra.js)
     assert.ok(gleicheMatrix(app.ops[0], I3()), 'Identität zuerst');
     assert.deepEqual([app.centro, app.chiral, app.polar, app.piezo], [alt.centro, alt.chiral, alt.polar, piezoReferenz(alt.ops)]);
-    // piezoelektrisch aus symcrys (allowsProperty bzw. allowsPropertyOf) gegen die Charakterformel
+    // piezoelektrisch aus symcrys (allowsProperty an Klasse bzw. Gruppe) gegen die Charakterformel
     assert.equal(neu.piezo, piezoReferenz(alt.ops), 'piezoelektrisch (allowsProperty)');
-    assert.equal(analyzeGroup(alt.ops).piezo, piezoReferenz(alt.ops), 'piezoelektrisch (analyzeGroup, allowsPropertyOf)');
+    assert.equal(analyzeGroup(alt.ops).piezo, piezoReferenz(alt.ops), 'piezoelektrisch (analyzeGroup, allowsProperty)');
     // analyzeGroup (Elemente aus symcrys describeOperations, polar aus isPolar) wie die Referenz, auch gedreht
     wieReferenz(alt.ops, 'analyzeGroup');
     wieReferenz(app.ops, 'analyzeGroup (Operationen aus symcrys)');

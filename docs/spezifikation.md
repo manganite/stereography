@@ -2,7 +2,7 @@
 
 > **Status (geprüft 3.11.2026, nachträglich ergänzt):** Funktionsbeschreibung der App bis v1.7.0; seither v1.8.0–v1.12.0 (Quiz, Neuordnung des Skripts, Umzug auf crystallography-common, Aufstellung B, `blick=`). Überholt:
 > - **Ausrichtung** „Begleitung zur Vorlesung, keine ausführlichen Erklärseiten“: App und Skript sind seit 28.10.2026 eigenständig (`konzept-skript-ergaenzungen.md`).
-> - **Versionen** und Release-Ablauf: heute in `CHANGELOG.md` bzw. in der `CLAUDE.md` von crystallography-common.
+> - **Versionen** und Release-Ablauf: heute in `CHANGELOG.md` bzw. in `docs/git-releases.md` von crystallography-common.
 > - **Skript:** alte Kapitelnummern (heute elf Kapitel, Lagen = Kap. 10, Verzerrungen = Kap. 11); „kein Druck/PDF“ (es gibt ein PDF); die Konzepte liegen in `docs/`, nicht unter `claude/`.
 > - **Infobox:** Statt „Skript →“ ist jede Bezeichnung ein Link ins Skript (`js/skriptlinks.js`).
 > - **Dateien:** Tooltip-Texte in `js/hilfetexte.js`, Mechanik in `lib/common/js/help.js`; Schriften in `lib/common/fonts/`.
@@ -12,7 +12,7 @@
 > - **3D-Ansicht:** Der Blick entlang einer Blickrichtung steht seit v1.12.0 im Link (`blick=1–3`); die Wahl der Richtung ist von Thomas bestätigt (3.11.2026).
 > - **Mögliche Erweiterungen:** Aufstellung B im Formenmodus (v1.12.0), Skript-Abbildung Würfel → Rhomboeder (Kap. 9) und Ansicht im Link sind umgesetzt; der Rest steht als Issues mit Label `idea` (#56–#60).
 >
-> Noch gültig und nur hier so ausführlich: Bedienung und Verhalten der App (Seitenleiste, Zonen, Streckung mit Formeln, Habitus-Regel, Infobox, Bildexport) und die Prüfungen. Bei Widerspruch gelten `CLAUDE.md` und `README.md`.
+> Noch gültig und nur hier so ausführlich: Bedienung und Verhalten der App (Seitenleiste, Zonen, Streckung mit Formeln, Habitus-Regel, Infobox, Bildexport) und die Prüfungen. Bei Widerspruch gelten `GUIDE.md` und `README.md`.
 
 App: https://manganite.github.io/stereography/ · Repository: manganite/stereography
 

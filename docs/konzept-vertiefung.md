@@ -5,7 +5,7 @@
 > - Die Kapitelnummern der Einstufungstabelle (Abschn. 2) sind die alten. Zuordnung alt → neu: 1 → 2, 2 → 1 und 6, 3 → 4, 4 → 7, 5 → 8, 6 → 5, 7 → 1 und 9, 8 → 10, 9 → 11.
 > - Die Tabelle bleibt die Grundlage, wenn die Einstufung nachgeführt wird (Issue #55).
 >
-> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `CLAUDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
+> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `GUIDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
 
 Stand 25.10.2026, mit den Entscheidungen von Thomas vom selben Tag (Abschnitt 5). Grundlage: Skript mit neun Kapiteln (Branch skript-lagen, PR #27) und Folien der Vorlesung HS 2026, Kap. 0–5. Spätere Vorlesungskapitel (Raumgruppen, Beugung, physikalische Eigenschaften) liegen noch nicht vor; die Einstufung muss nachgeführt werden, wenn sie kommen.
 

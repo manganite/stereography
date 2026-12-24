@@ -4,7 +4,7 @@
 > - Stufen 1 und 2 beziehen sich nicht mehr auf „die Vorlesung“, sondern auf den Grundstoff des Skripts; Foliennummern sind aus den Quellenangaben entfernt.
 > - Kapitelnummern: Die Vertiefungskapitel heissen heute 10 und 11 (im Text 8 und 9).
 >
-> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `CLAUDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
+> Der Text darunter ist der Stand des Konzepts und wird nicht mehr nachgeführt. Was heute gilt, steht in `GUIDE.md` und im `LEITFADEN.md` von crystallography-common; offene Punkte stehen in den GitHub Issues.
 
 Stand 25.10.2026, Entwurf zur Abstimmung (offene Fragen in Abschnitt 10). Grundlage: App v1.7.0 mit Skript (Kap. 1–9, Kennzeichnung Vorlesung/Vertiefung aus PR #28), Folien HS 2026 Kap. 0–5, Borchardt-Ott & Sowa (2018), Hoffmann (2016).
 

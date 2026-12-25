@@ -315,6 +315,73 @@ test('Fast symmetrisches freies Gitter (von Hand geänderter Link) bricht nicht 
   }
 });
 
+test('Fast symmetrisches Gitter: die Restoperationen bilden eine Gruppe und erhalten die Metrik so gut wie die fehlenden nicht', async () => {
+  const P = await import('../js/polyhedra.js');
+  const { kernRestoperationen } = await import('../js/kern.js');
+  const Ws = P.latticeOps('m-3m');
+  /** @param {number[][]} a @param {number[][]} b */
+  const mal = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const stelle = new Map(Ws.map((W, i) => [String(W), i]));
+  let kleiner = 0;
+  for (const e of [2e-7, 6e-7, 1e-6, 2e-6, 4e-6, 1e-5]) for (let k = 0; k < 20; k++) {
+    // sechs feste, unregelmässige Störungen der Grösse e
+    const s = [1, 2, 3, 4, 5, 6].map((j) => e * Math.sin(12.9898 * (k + 1) * j + 78.233 * j));
+    /** @type {Mat3} */
+    const A = [[1 + s[0], s[3], s[4]], [0, 1 + s[1], s[5]], [0, 0, 1 + s[2]]];
+    const rest = kernRestoperationen(Ws, A);
+    const drin = new Set(rest);
+    for (const i of rest) for (const j of rest) assert.ok(drin.has(/** @type {number} */ (stelle.get(String(mal(Ws[i], Ws[j]))))), `${e}, ${k}: keine Gruppe`);
+    // Verzerrung max |WᵀGW − G|, hier bei a ≈ b ≈ c ≈ 1 bis auf Glieder zweiter Ordnung das Mass von symcrys
+    const G = [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[0][i] * A[0][j] + A[1][i] * A[1][j] + A[2][i] * A[2][j]));
+    const verzerrung = Ws.map((W) => Math.max(...mal(mal([0, 1, 2].map((i) => [0, 1, 2].map((j) => W[j][i])), G), W).flatMap((r, i) => r.map((x, j) => Math.abs(x - G[i][j])))));
+    const innen = Math.max(...rest.map((i) => verzerrung[i])), aussen = Math.min(...verzerrung.filter((_, i) => !drin.has(i)));
+    assert.ok(innen < aussen + 1e-9, `${e}, ${k}: ${innen} drin, ${aussen} draussen`);
+    if (rest.length > 1 && rest.length < 48) kleiner++;
+  }
+  assert.ok(kleiner > 10, `nur ${kleiner} Fälle mit einer Gruppe dazwischen`);
+});
+
+test('Restoperationen: Toleranz 10⁻⁶ und danach die kleinste, die eine Gruppe ergibt', async () => {
+  const P = await import('../js/polyhedra.js');
+  const { kernRestoperationen } = await import('../js/kern.js');
+  const Ws = P.latticeOps('m-3m');
+  /** @param {Partial<import('../js/polyhedra.js').Gitterparameter>} g */
+  const zahl = (g) => kernRestoperationen(Ws, P.latticeFromParams({ ba: 1, ca: 1, al: 90, be: 90, ga: 90, ...g })).length;
+  // c/a weicht ab: Die Verzerrung der Operationen, die c mit a oder b tauschen, ist rund das Doppelte
+  assert.equal(zahl({ ca: 1 + 0.45e-6 }), 48, 'unter der Toleranz');
+  assert.equal(zahl({ ca: 1 + 0.55e-6 }), 16, 'über der Toleranz');
+  // Bei 10⁻⁶ keine Gruppe; mit der vierfachen Toleranz wären es alle 48
+  assert.equal(zahl({ ba: 1.0000014, al: 89.99996 }), 16, 'kleinste Gruppe');
+});
+
+test('Wyckoff-Lage und Lagesymmetrie eines Pols passen nahe an einem Element und bei gleichem Abstand zu zweien zusammen', async () => {
+  const { siteOf, wyckoffPositions } = await import('../js/sitesym.js');
+  const { generalPole, stateForHash } = await import('../js/scene.js');
+  let speziell = 0, allgemein = 0;
+  /** @param {string} id @param {ReturnType<typeof buildPointGroup>} info @param {Vec3} p @param {string} text */
+  const pruefe = (id, info, p, text) => {
+    const s = siteOf(id, info, p);
+    const lage = wyckoffPositions(id).find((x) => x.wy === s.wy && x.fs === s.fs);
+    assert.ok(lage && lage.mult === s.mult, `${text}: Zähligkeit`);
+    // die Lagesymmetrie des Pols ist die der Lage, bis auf eine Operation der Gruppe: g·H·g⁻¹
+    const stab = s.stab.map((i) => info.ops[i]), H = lage.stab.map((i) => info.ops[i]);
+    assert.ok(info.ops.some((g) => H.every((h) => { const k = mul(mul(g, h), transpose(g)); return stab.some((x) => matEq(x, k, 1e-6)); })), `${text}: ${s.wy} ${s.fs} zu ${s.stab}`);
+    if (s.special) speziell++; else allgemein++;
+  };
+  for (const g of POINT_GROUPS) {
+    const info = buildPointGroup(g.id);
+    for (const w of wyckoffPositions(g.id)) for (let k = 1; k <= 12; k++) {
+      // Abstände bis zum Dreifachen der Toleranz 5·10⁻⁵
+      pruefe(g.id, info, normalize(/** @type {Vec3} */ (w.rep.map((x, i) => x + 1.5e-4 * (k / 12) * Math.sin(k * (i + 1) * 2.7)))), `${g.id} ${w.wy}, ${k}`);
+    }
+    // nahe an der Hauptachse in der Mitte zwischen zwei Ebenen, über den Link
+    for (const rho of ['0.003', '0.004', '0.005', '0.006']) for (let az = 0; az < 360; az += 15) {
+      pruefe(g.id, info, generalPole(stateForHash(`#m=pg&g=${encodeURIComponent(g.id)}&rho=${rho}&az=${az}`)), `${g.id}, ρ ${rho}, az ${az}`);
+    }
+  }
+  assert.ok(speziell > 1000 && allgemein > 1000, `${speziell} spezielle, ${allgemein} allgemeine`);
+});
+
 test('vier Indizes und teilerfremde Indizes aus symcrys gleich der früheren Rechnung', async () => {
   const P = await import('../js/polyhedra.js');
   const R = await import('./geometrie-referenz.mjs');

@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
+- **Rechenkern** auf symcrys v0.19.0: Zellvolumen, Wyckoff-Lage einer Richtung und die Toleranz fast symmetrischer Gitter kommen aus symcrys statt über Umwege (#181). Bedienung, Link-Adressen und Speicher bleiben gleich; nur bei einem von Hand geänderten Link, dessen Gitter um rund 10⁻⁶ von einem symmetrischen abweicht, kann die App eine kleinere, genauere Restsymmetrie nennen.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
 
 ## [1.22.2] - 2026-12-24

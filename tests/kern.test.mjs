@@ -338,21 +338,45 @@ test('Fast symmetrisches Gitter: die Restoperationen bilden eine Gruppe und erha
   assert.ok(kleiner > 10, `nur ${kleiner} Fälle mit einer Gruppe dazwischen`);
 });
 
-test('Wyckoff-Lage und Lagesymmetrie eines Pols passen nahe an einem Element zusammen', async () => {
+test('Restoperationen: Toleranz 10⁻⁶ und danach die kleinste, die eine Gruppe ergibt', async () => {
+  const P = await import('../js/polyhedra.js');
+  const { kernRestoperationen } = await import('../js/kern.js');
+  const Ws = P.latticeOps('m-3m');
+  /** @param {Partial<import('../js/polyhedra.js').Gitterparameter>} g */
+  const zahl = (g) => kernRestoperationen(Ws, P.latticeFromParams({ ba: 1, ca: 1, al: 90, be: 90, ga: 90, ...g })).length;
+  // c/a weicht ab: Die Verzerrung der Operationen, die c mit a oder b tauschen, ist rund das Doppelte
+  assert.equal(zahl({ ca: 1 + 0.45e-6 }), 48, 'unter der Toleranz');
+  assert.equal(zahl({ ca: 1 + 0.55e-6 }), 16, 'über der Toleranz');
+  // Bei 10⁻⁶ keine Gruppe; mit der vierfachen Toleranz wären es alle 48
+  assert.equal(zahl({ ba: 1.0000014, al: 89.99996 }), 16, 'kleinste Gruppe');
+});
+
+test('Wyckoff-Lage und Lagesymmetrie eines Pols passen nahe an einem Element und bei gleichem Abstand zu zweien zusammen', async () => {
   const { siteOf, wyckoffPositions } = await import('../js/sitesym.js');
+  const { generalPole, stateForHash } = await import('../js/scene.js');
   let speziell = 0, allgemein = 0;
+  /** @param {string} id @param {ReturnType<typeof buildPointGroup>} info @param {Vec3} p @param {string} text */
+  const pruefe = (id, info, p, text) => {
+    const s = siteOf(id, info, p);
+    const lage = wyckoffPositions(id).find((x) => x.wy === s.wy && x.fs === s.fs);
+    assert.ok(lage && lage.mult === s.mult, `${text}: Zähligkeit`);
+    // die Lagesymmetrie des Pols ist die der Lage, bis auf eine Operation der Gruppe: g·H·g⁻¹
+    const stab = s.stab.map((i) => info.ops[i]), H = lage.stab.map((i) => info.ops[i]);
+    assert.ok(info.ops.some((g) => H.every((h) => { const k = mul(mul(g, h), transpose(g)); return stab.some((x) => matEq(x, k, 1e-6)); })), `${text}: ${s.wy} ${s.fs} zu ${s.stab}`);
+    if (s.special) speziell++; else allgemein++;
+  };
   for (const g of POINT_GROUPS) {
     const info = buildPointGroup(g.id);
     for (const w of wyckoffPositions(g.id)) for (let k = 1; k <= 12; k++) {
       // Abstände bis zum Dreifachen der Toleranz 5·10⁻⁵
-      const p = normalize(/** @type {Vec3} */ (w.rep.map((x, i) => x + 1.5e-4 * (k / 12) * Math.sin(k * (i + 1) * 2.7))));
-      const s = siteOf(g.id, info, p);
-      const lage = wyckoffPositions(g.id).find((x) => x.wy === s.wy && x.fs === s.fs);
-      assert.equal(lage?.mult, s.mult, `${g.id} ${w.wy}, ${k}`);
-      if (s.special) speziell++; else allgemein++;
+      pruefe(g.id, info, normalize(/** @type {Vec3} */ (w.rep.map((x, i) => x + 1.5e-4 * (k / 12) * Math.sin(k * (i + 1) * 2.7)))), `${g.id} ${w.wy}, ${k}`);
+    }
+    // nahe an der Hauptachse in der Mitte zwischen zwei Ebenen, über den Link
+    for (const rho of ['0.003', '0.004', '0.005', '0.006']) for (let az = 0; az < 360; az += 15) {
+      pruefe(g.id, info, generalPole(stateForHash(`#m=pg&g=${encodeURIComponent(g.id)}&rho=${rho}&az=${az}`)), `${g.id}, ρ ${rho}, az ${az}`);
     }
   }
-  assert.ok(speziell > 100 && allgemein > 100);
+  assert.ok(speziell > 1000 && allgemein > 1000, `${speziell} spezielle, ${allgemein} allgemeine`);
 });
 
 test('vier Indizes und teilerfremde Indizes aus symcrys gleich der früheren Rechnung', async () => {

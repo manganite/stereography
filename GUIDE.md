@@ -171,8 +171,11 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
 - **Formen:** `crystalForms`, `CrystalFormType` (`kernGrundformen`, `KERN_FORMTYPEN`); `forms.js` legt sie mit
   `formen.js` zusammen und bricht ab, wenn symcrys eine andere Kennung `f=` oder Reihenfolge gäbe. Operationen in
   der Gitterbasis, Bahnen (`orbit`, `hklOrbit`, `CartesianGroup.orbit`), Gruppe und Elemente beliebiger
-  Operationen (`pointGroup`, `identifyGroup` nennt Aufstellung A, `describeOperations`) ebenso aus symcrys.
-  In der App: Achsensymbol je Richtung und `canonicalDir` (`analyzeGroup`), `det` und `mixed` (`distinctPoles`),
+  Operationen (`pointGroup` mit `orientation`, `identifyGroup` nennt Aufstellung A) ebenso aus symcrys. Die Elemente
+  einer Gruppe der App und beliebiger Operationen kommen auf demselben Weg aus `symbolPositions` (`elementeAus` in
+  `kern.js`). Bei beliebigen Operationen sagt ihre Reihenfolge nichts über die Blickrichtung (die Orientierung ist nicht
+  immer eindeutig); die Zuordnung macht `blickklassen`.
+  In der App: Wahl des Achsensymbols (`achsensymbol`) und `canonicalDir`, `det` und `mixed` (`distinctPoles`),
   `ganzeRichtung`, Benennung, Flächenzahl, Eigensymmetrie und offen/geschlossen einer beliebigen Flächenmenge
   (`auxFormName`; symcrys-ts#64), Polyeder,
   Zonenauswahl und Tracht (bis zur 3D-App, crystallography-common#9).
@@ -187,7 +190,7 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   (`hexSettingOf`), `naechsterGueltiger`, Streckung, Winkel zwischen kartesischen Polen. symcrys bricht bei
   Nullvektor, Bruch oder flachem Gitter ab: Die App prüft Link und Speicher vorher.
 - **Gittersymmetrie:** `LatticeSystem.holohedry` (`kernGittersymmetrie`); nur `2/mb` setzt die App selbst.
-- **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernPiezoelektrisch`).
+- **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernElementeVon`).
 - **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `cartesianWyckoffPosition`, auch für die Aufstellungen B
   und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (nicht kleiner: die Link-Adresse rundet auf 4 Stellen; je Spiegelebene und
   2-zählige Achse |Rv − v| < 10⁻⁴), Wyckoff-Lage des so festgelegten Pols mit 10⁻⁹, Einrasten (`snapPole`), Pole

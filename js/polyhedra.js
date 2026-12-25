@@ -326,13 +326,13 @@ const KERN_KEY = new Map(POINT_GROUPS.map((g) => [g.id, kernAufstellung(g.id).ke
  * Bestimmt den Punktgruppentyp (HM-Symbol) zu kartesischen Operationen: die Punktgruppe aus symcrys (`pointGroup`), als
  * erste Punktgruppe der App mit diesem Schlüssel (Aufstellung A), dazu die Elemente der Operationen (analyzeGroup).
  * @param {Mat3[]} cartOps
- * @returns {{ hm: string, id: string | null, info: Analyse }}
+ * @returns {{ hm: string, id: string, info: Analyse }}
  */
 export function identifyGroup(cartOps) {
-  const info = analyzeGroup(cartOps);
   const key = kernGruppeVon(cartOps);
-  const g = key ? POINT_GROUPS.find((x) => KERN_KEY.get(x.id) === key) : undefined;
-  return g ? { hm: g.hm, id: g.id, info } : { hm: '?', id: null, info };
+  // jede der 32 Klassen hat einen Eintrag in der Gruppenliste (Test: tests/kern.test.mjs)
+  const g = /** @type {typeof POINT_GROUPS[number]} */ (POINT_GROUPS.find((x) => KERN_KEY.get(x.id) === key));
+  return { hm: g.hm, id: g.id, info: analyzeGroup(cartOps) };
 }
 
 /** Orientierungsvorgaben (Projektionsrichtungen). name: Richtung ∥ Projektionsrichtung (Anzeige unter „Projektionsrichtung“);

@@ -12,7 +12,7 @@
 
 import { mulVec, det, normalize, add, scale, cross, EPS } from './linalg.js';
 import { BLICK_BEZEICHNUNG, PUNKTGRUPPEN } from './punktgruppen.js';
-import { HEX_A, HEX_B, kernBeschreibung, kernBlickrichtungen, kernElemente, kernOperationen, kernPiezoelektrisch, kernPolar } from './kern.js';
+import { HEX_A, HEX_B, kernBlickrichtungen, kernElemente, kernElementeVon, kernOperationen } from './kern.js';
 
 /** @import { Vec3, Mat3, Richtung } from '../lib/common/js/typen.js' */
 /** Eintrag der Gruppenliste: Zeile aus js/punktgruppen.js (Bedeutung der Felder dort). @typedef {import('./punktgruppen.js').Punktgruppenzeile} Punktgruppe */
@@ -67,57 +67,23 @@ export function canonicalDir(d) {
   return d;
 }
 
+/** Achsen und Spiegelnormalen mit dem kanonischen Vorzeichen der App. @param {{ axes: Achse[], mirrors: Vec3[] }} e */
+const mitVorzeichen = (e) => ({
+  axes: e.axes.map((a) => ({ dir: canonicalDir(a.dir), symbol: a.symbol, centre: a.centre, mirrorPerp: a.mirrorPerp })),
+  mirrors: e.mirrors.map(canonicalDir),
+});
+
 /**
- * Analysiert eine Liste von Operationen (eine Gruppe) und bestimmt die Symmetrieelemente: Art, Zähligkeit und Achse jeder
- * Operation aus symcrys (`describeOperations`), daraus je Richtung das Achsensymbol der Zeichnung.
+ * Eigenschaften und Symmetrieelemente einer Liste von Operationen (einer Gruppe) aus symcrys, in der Reihenfolge der
+ * Blickrichtungen wie bei buildPointGroup.
  * Rückgabe: { ops, order, centro, chiral, polar, piezo, axes:[{dir, symbol, centre}], mirrors:[normal] }
  * symbol ∈ '2','3','4','6','-3','-4','-6'
  * @param {Mat3[]} ops
  * @returns {Analyse}
  */
 export function analyzeGroup(ops) {
-  const beschrieben = kernBeschreibung(ops);
-  const centro = beschrieben.some((d) => d.kind === 'Inversion');
-  const chiral = beschrieben.every((d) => d.kind === 'Identity' || d.kind === 'Rotation');
-
-  /** @type {{ dir: Vec3, rot: Set<number>, rotinv: Set<number>, mirror: boolean }[]} */
-  const axisMap = [];
-  /** @param {Vec3} d */
-  const findAxis = (d) => {
-    const c = canonicalDir(d);
-    let e = axisMap.find((a) => Math.abs(Math.abs(a.dir[0] * c[0] + a.dir[1] * c[1] + a.dir[2] * c[2]) - 1) < 1e-6);
-    if (!e) { e = { dir: c, rot: new Set([1]), rotinv: new Set(), mirror: false }; axisMap.push(e); }
-    return e;
-  };
-  for (const d of beschrieben) {
-    if (!d.axis) continue; // Identität, Inversion
-    const e = findAxis(/** @type {Vec3} */ ([...d.axis]));
-    if (d.kind === 'Rotation') e.rot.add(d.n);
-    else if (d.kind === 'Reflection') e.mirror = true;
-    else e.rotinv.add(d.n);
-  }
-  /** @type {Achse[]} */
-  const axes = [];
-  /** @type {Vec3[]} */
-  const mirrors = [];
-  for (const e of axisMap) {
-    if (e.mirror) mirrors.push(e.dir);
-    const maxRot = Math.max(...e.rot);
-    let symbol = null;
-    if (maxRot === 6 || maxRot === 4) symbol = String(maxRot);
-    else if (e.rotinv.has(4)) symbol = '-4';
-    else if (e.rotinv.has(6)) symbol = '-6';
-    else if (e.rotinv.has(3)) symbol = '-3';
-    else if (maxRot > 1) symbol = String(maxRot);
-    if (symbol) {
-      const centre = centro && !symbol.startsWith('-');
-      axes.push({ dir: e.dir, symbol, centre, mirrorPerp: e.mirror });
-    }
-  }
-  return {
-    ops, order: ops.length, centro, chiral, polar: kernPolar(ops), piezo: kernPiezoelektrisch(ops),
-    axes, mirrors,
-  };
+  const e = kernElementeVon(ops);
+  return { ops, order: ops.length, centro: e.centro, chiral: e.chiral, polar: e.polar, piezo: e.piezo, ...mitVorzeichen(e) };
 }
 
 /**
@@ -130,10 +96,9 @@ export function buildPointGroup(id) {
   if (!g) throw new Error(`Unbekannte Punktgruppe: ${id}`);
   const ops = kernOperationen(id);
   const e = kernElemente(id);
-  const axes = e.axes.map((a) => ({ dir: canonicalDir(a.dir), symbol: a.symbol, centre: a.centre, mirrorPerp: a.mirrorPerp }));
   return {
     ...g, ops, order: ops.length, centro: e.centro, chiral: e.chiral, polar: e.polar, piezo: e.piezo,
-    axes, mirrors: e.mirrors.map(canonicalDir),
+    ...mitVorzeichen(e),
   };
 }
 

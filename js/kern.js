@@ -128,29 +128,29 @@ export function achsensymbol(rotation, rotoinversion) {
   return rotation > 1 ? String(rotation) : null;
 }
 
+/** Achse mit ihrem Symbol; cls: Position im vollen Symbol. @typedef {{ dir: Vec3, symbol: string, centre: boolean, mirrorPerp: boolean, cls: number }} Kernachse */
 /**
- * Eigenschaften und Symmetrieelemente einer Punktgruppe der App, Richtungen im Rahmen der App. `klassen`: je Position
- * des vollen Symbols die Richtungen (kartesisch `dirs`, als [uvw] `gitter`, Vorzeichen nach ITA Tab. 2.1.3.1) und ihre
- * Elemente; `axes`, `mirrors`: alle Achsen und Spiegelnormalen, `mirrorCls`: Position je Spiegelnormale.
- * @param {string} id
+ * Symmetrieelemente einer Aufstellung. `klassen`: je Position des vollen Symbols die Richtungen (kartesisch `dirs`, als
+ * [uvw] `gitter`, Vorzeichen nach ITA Tab. 2.1.3.1) und ihre Elemente; `axes`, `mirrors`: alle Achsen und
+ * Spiegelnormalen, `mirrorCls`: Position je Spiegelnormale.
+ * @param {Setting<CrystalClass>} st
+ * @param {Mat3 | null} drehung aus dem Rahmen von symcrys in den gewünschten (null: derselbe)
+ * @param {boolean} centro
  */
-export function kernElemente(id) {
-  const { cls, st } = kernAufstellung(id);
-  const r = rahmen(cls);
-  const centro = cls.isCentrosymmetric();
+function elementeAus(st, drehung, centro) {
   const basis = st.latticeBasis();
-  /** @type {{ dir: Vec3, symbol: string, centre: boolean, mirrorPerp: boolean, cls: number }[]} */
+  /** @type {Kernachse[]} */
   const axes = [];
   /** @type {Vec3[]} */
   const mirrors = [];
   /** @type {number[]} */
   const mirrorCls = [];
   const klassen = st.symbolPositions().map((p, k) => {
-    /** @type {typeof axes} */
+    /** @type {Kernachse[]} */
     const kAxes = [];
     /** @type {Vec3[]} */
     const kMirrors = [];
-    const dirs = p.directions.map((d) => vektorInApp(r, einheit(kopieVektor(basis.direction(d.direction())))));
+    const dirs = p.directions.map((d) => vektorInApp(drehung, einheit(kopieVektor(basis.direction(d.direction())))));
     p.directions.forEach((d, i) => {
       const dir = dirs[i];
       const s = achsensymbol(d.rotation() ?? 1, d.rotoinversion());
@@ -166,10 +166,20 @@ export function kernElemente(id) {
       hm: p.symbol ?? null, axes: kAxes, mirrors: kMirrors,
     };
   });
+  return { axes, mirrors, mirrorCls, klassen };
+}
+
+/**
+ * Eigenschaften und Symmetrieelemente (elementeAus) einer Punktgruppe der App, Richtungen im Rahmen der App.
+ * @param {string} id
+ */
+export function kernElemente(id) {
+  const { cls, st } = kernAufstellung(id);
+  const centro = cls.isCentrosymmetric();
   return {
     centro, chiral: cls.isEnantiomorphic(), polar: cls.isPolar(), piezo: cls.allowsProperty('Piezoelectric'),
     laue: cls.laueClass().symbol(), full: st.fullSymbol(), sf: cls.schoenfliesSymbol(),
-    axes, mirrors, mirrorCls, klassen,
+    ...elementeAus(st, rahmen(cls), centro),
   };
 }
 
@@ -215,15 +225,6 @@ function gruppe(ops) {
     gruppen.set(kennung, g);
   }
   return g;
-}
-
-/**
- * Piezoelektrisch unter beliebigen Operationen (auch denen eines verzerrten Kristalls) aus symcrys: ob die benannte
- * Eigenschaft `'Piezoelectric'` erlaubt ist (polarer Tensor dritter Stufe, symmetrisch in j, k). Rahmenunabhängig.
- * @param {readonly Mat3[]} ops
- */
-export function kernPiezoelektrisch(ops) {
-  return gruppe(ops).allowsProperty('Piezoelectric');
 }
 
 /**
@@ -354,21 +355,21 @@ export function kernGruppeVon(ops) {
 }
 
 /**
- * Polar unter beliebigen Operationen einer Gruppe (z. B. eines verzerrten Kristalls): eine Richtung bleibt unter allen
- * Operationen erhalten.
+ * Eigenschaften, Achsen und Spiegelnormalen beliebiger kartesischer Operationen (auch denen eines verzerrten oder gedrehten
+ * Kristalls), im Rahmen der Operationen: die Elemente der Standardaufstellung ihrer Punktgruppe (elementeAus), gedreht mit
+ * der Orientierung, die symcrys dazu nennt.
  * @param {readonly Mat3[]} ops
  */
-export function kernPolar(ops) {
-  return gruppe(ops).isPolar();
-}
-
-/**
- * Die Operationen einer beliebigen Liste geometrisch beschrieben (symcrys `describeOperations`): Art `kind`, Zähligkeit
- * `n`, kartesische Achse `axis` (Identität und Inversion ohne) und Drehsinn.
- * @param {readonly Mat3[]} ops
- */
-export function kernBeschreibung(ops) {
-  return gruppe(ops).describeOperations();
+export function kernElementeVon(ops) {
+  const g = gruppe(ops);
+  const p = g.pointGroup();
+  const cls = p?.key();
+  if (!p || !(cls instanceof CrystalClass)) throw new Error('Operationen ohne kristallographische Punktgruppe');
+  const centro = g.isCentrosymmetric();
+  const { axes, mirrors } = elementeAus(cls.standardSetting(), kopie(p.orientation()), centro);
+  return {
+    centro, chiral: g.isEnantiomorphic(), polar: g.isPolar(), piezo: g.allowsProperty('Piezoelectric'), axes, mirrors,
+  };
 }
 
 // ---- Geometrie der Zelle und Indizes (symcrys 0.8.0, symcrys-ts#24 Punkt 4) ----

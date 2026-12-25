@@ -115,8 +115,8 @@ function analyseReferenz(ops) {
 }
 
 /**
- * analyzeGroup (aus symcrys) gibt dasselbe wie die Referenz: Achsen mit kanonischem Vorzeichen und in derselben
- * Reihenfolge, Spiegelnormalen, zentrosymmetrisch, chiral, polar.
+ * analyzeGroup (aus symcrys) gibt dasselbe wie die Referenz: Achsen und Spiegelnormalen mit kanonischem Vorzeichen, jede
+ * einmal (die Reihenfolge ist die der Blickrichtungen von symcrys), zentrosymmetrisch, chiral, polar.
  * @param {Mat3[]} ops @param {string} text
  */
 function wieReferenz(ops, text) {
@@ -126,12 +126,9 @@ function wieReferenz(ops, text) {
   const gleich = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
   assert.deepEqual([neu.order, neu.centro, neu.chiral, neu.polar], [ref.order, ref.centro, ref.chiral, ref.polar], `${text}: Eigenschaften`);
   assert.equal(neu.axes.length, ref.axes.length, `${text}: Zahl der Achsen`);
-  neu.axes.forEach((a, i) => {
-    const r = ref.axes[i];
-    assert.ok(gleich(a.dir, r.dir) && a.symbol === r.symbol && a.centre === r.centre && a.mirrorPerp === r.mirrorPerp, `${text}: Achse ${i}`);
-  });
+  assert.ok(gleicheMenge(neu.axes, ref.axes, (x, y) => gleich(x.dir, y.dir) && x.symbol === y.symbol && x.centre === y.centre && x.mirrorPerp === y.mirrorPerp), `${text}: Achsen`);
   assert.equal(neu.mirrors.length, ref.mirrors.length, `${text}: Zahl der Spiegelebenen`);
-  neu.mirrors.forEach((m, i) => assert.ok(gleich(m, ref.mirrors[i]), `${text}: Spiegelebene ${i}`));
+  assert.ok(gleicheMenge(neu.mirrors, ref.mirrors, gleich), `${text}: Spiegelebenen`);
 }
 
 test('die Referenz deckt alle 40 Einträge ab', () => {

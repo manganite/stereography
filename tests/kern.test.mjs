@@ -315,6 +315,49 @@ test('Fast symmetrisches freies Gitter (von Hand geänderter Link) bricht nicht 
   }
 });
 
+test('Fast symmetrisches Gitter: die Restoperationen bilden eine Gruppe und erhalten die Metrik so gut wie die fehlenden nicht', async () => {
+  const P = await import('../js/polyhedra.js');
+  const { kernRestoperationen } = await import('../js/kern.js');
+  const Ws = P.latticeOps('m-3m');
+  /** @param {number[][]} a @param {number[][]} b */
+  const mal = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const stelle = new Map(Ws.map((W, i) => [String(W), i]));
+  let kleiner = 0;
+  for (const e of [2e-7, 6e-7, 1e-6, 2e-6, 4e-6, 1e-5]) for (let k = 0; k < 20; k++) {
+    // sechs feste, unregelmässige Störungen der Grösse e
+    const s = [1, 2, 3, 4, 5, 6].map((j) => e * Math.sin(12.9898 * (k + 1) * j + 78.233 * j));
+    /** @type {Mat3} */
+    const A = [[1 + s[0], s[3], s[4]], [0, 1 + s[1], s[5]], [0, 0, 1 + s[2]]];
+    const rest = kernRestoperationen(Ws, A);
+    const drin = new Set(rest);
+    for (const i of rest) for (const j of rest) assert.ok(drin.has(/** @type {number} */ (stelle.get(String(mal(Ws[i], Ws[j]))))), `${e}, ${k}: keine Gruppe`);
+    // Verzerrung max |WᵀGW − G|, hier bei a ≈ b ≈ c ≈ 1 bis auf Glieder zweiter Ordnung das Mass von symcrys
+    const G = [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[0][i] * A[0][j] + A[1][i] * A[1][j] + A[2][i] * A[2][j]));
+    const verzerrung = Ws.map((W) => Math.max(...mal(mal([0, 1, 2].map((i) => [0, 1, 2].map((j) => W[j][i])), G), W).flatMap((r, i) => r.map((x, j) => Math.abs(x - G[i][j])))));
+    const innen = Math.max(...rest.map((i) => verzerrung[i])), aussen = Math.min(...verzerrung.filter((_, i) => !drin.has(i)));
+    assert.ok(innen < aussen + 1e-9, `${e}, ${k}: ${innen} drin, ${aussen} draussen`);
+    if (rest.length > 1 && rest.length < 48) kleiner++;
+  }
+  assert.ok(kleiner > 10, `nur ${kleiner} Fälle mit einer Gruppe dazwischen`);
+});
+
+test('Wyckoff-Lage und Lagesymmetrie eines Pols passen nahe an einem Element zusammen', async () => {
+  const { siteOf, wyckoffPositions } = await import('../js/sitesym.js');
+  let speziell = 0, allgemein = 0;
+  for (const g of POINT_GROUPS) {
+    const info = buildPointGroup(g.id);
+    for (const w of wyckoffPositions(g.id)) for (let k = 1; k <= 12; k++) {
+      // Abstände bis zum Dreifachen der Toleranz 5·10⁻⁵
+      const p = normalize(/** @type {Vec3} */ (w.rep.map((x, i) => x + 1.5e-4 * (k / 12) * Math.sin(k * (i + 1) * 2.7))));
+      const s = siteOf(g.id, info, p);
+      const lage = wyckoffPositions(g.id).find((x) => x.wy === s.wy && x.fs === s.fs);
+      assert.equal(lage?.mult, s.mult, `${g.id} ${w.wy}, ${k}`);
+      if (s.special) speziell++; else allgemein++;
+    }
+  }
+  assert.ok(speziell > 100 && allgemein > 100);
+});
+
 test('vier Indizes und teilerfremde Indizes aus symcrys gleich der früheren Rechnung', async () => {
   const P = await import('../js/polyhedra.js');
   const R = await import('./geometrie-referenz.mjs');

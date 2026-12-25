@@ -15,7 +15,7 @@ import {
 
 /** @import { Vec3, Mat3, Richtung, Normale } from '../lib/common/js/typen.js' */
 /** @import { Gitterparameter } from './polyhedra.js' */
-/** @import { CrystalClassSymbol, PointOp, Setting, WyckoffPosition } from '../lib/kern/index.js' */
+/** @import { CrystalClassSymbol, Setting, WyckoffPosition } from '../lib/kern/index.js' */
 
 const S3 = Math.sqrt(3);
 /** Gitterbasis der App bei hexagonalen Achsen: a (kartesisch). @type {Vec3} */
@@ -270,17 +270,14 @@ export function kernWyckoffLagen(id) {
 }
 
 /**
- * Wyckoff-Lage einer Richtung (Rahmen der App) in einer Punktgruppe der App, aus symcrys. symcrys erwartet Koordinaten
- * in der Gitterbasis; sie folgen aus der reziproken Basis (Spalten a*, b*, c*).
+ * Wyckoff-Lage einer Richtung (Rahmen der App) in einer Punktgruppe der App, aus symcrys. Die Toleranz ist der Abstand des
+ * Einheitsvektors vom Element, wie bei `kernLagesymmetrie`; beide nennen deshalb immer dieselbe Lagesymmetrie.
  * @param {string} id @param {Vec3} p @param {number} toleranz
  * @returns {{ wy: string, fs: string }}
  */
 export function kernWyckoffLageVon(id, p, toleranz) {
   const { cls, st } = kernAufstellung(id);
-  const B = st.latticeBasis().reciprocal();
-  const q = vektorInKern(rahmen(cls), p);
-  const x = [0, 1, 2].map((j) => B[0][j] * q[0] + B[1][j] * q[1] + B[2][j] * q[2]);
-  const w = st.wyckoffPosition(x, { tolerance: toleranz });
+  const w = st.cartesianWyckoffPosition(vektorInKern(rahmen(cls), p), { tolerance: toleranz });
   return { wy: w.letter(), fs: w.siteSymmetrySymbol() };
 }
 
@@ -422,11 +419,8 @@ export function kernGitterparameter(A) {
  */
 export function kernZelleGueltig(p, min) {
   if (!new CellAngles({ alpha: p.al, beta: p.be, gamma: p.ga }).isCell()) return false;
-  // symcrys prüft keine Mindestgrösse (manganite/symcrys#409); V/(abc) ist die Wurzel aus det G bei a = b = c = 1.
-  const G = zelle(1, 1, p).metric();
-  const det = G[0][0] * (G[1][1] * G[2][2] - G[1][2] * G[2][1]) - G[0][1] * (G[1][0] * G[2][2] - G[1][2] * G[2][0])
-    + G[0][2] * (G[1][0] * G[2][1] - G[1][1] * G[2][0]);
-  return Math.sqrt(det) >= min;
+  // V/(abc) ist das Volumen der Zelle mit den Kanten 1
+  return zelle(1, 1, p).volume() >= min;
 }
 
 /** Reziproke Basis B = A⁻ᵀ (Spalten a*, b*, c*). @param {Mat3} A @returns {Mat3} */
@@ -436,18 +430,19 @@ export const kernReziprok = (A) => kopie(new LatticeBasis(A).reciprocal());
  * Stellen der Operationen W (Gitterbasis), die die Metrik der Zelle A erhalten (WᵀGW = G), aus symcrys. Die Toleranz
  * begrenzt die Einträge von RᵀR − 1 (R kartesisch), ist also relativ (vorher in der App absolut für die Einträge von G).
  * Liegen die Abweichungen eines fast symmetrischen Gitters um die Toleranz, bilden die erhaltenen Operationen keine
- * Gruppe (symcrys `NotClosed`); dann gilt die vierfache Toleranz, bis sie eine bilden.
+ * Gruppe. Der Fehler `NotClosed` nennt die Abweichung der fehlenden Operation; mit einer Toleranz knapp darüber gehört sie
+ * dazu, und so weiter, bis die Operationen eine Gruppe bilden.
  * @param {Mat3[]} Ws @param {Mat3} A @returns {number[]}
  */
 export function kernRestoperationen(Ws, A) {
-  // Der Konstruktor lässt den Typ der Zeitumkehr offen (manganite/symcrys#348): hier Operationen ohne Zeitumkehr.
-  const ops = Ws.map((W) => /** @type {PointOp} */ (new SymOp(W)));
+  const ops = Ws.map((W) => new SymOp(W));
   const basis = new LatticeBasis(A);
-  for (let tolerance = 1e-6; ; tolerance *= 4) {
+  for (let tolerance = 1e-6; ;) {
     try {
       return [...basis.operationsInBravaisGroup(ops, { tolerance })];
     } catch (e) {
       if (!(e instanceof SymcrysError && e.kind === 'NotClosed')) throw e;
+      tolerance = e.data.deviation * (1 + 1e-9);
     }
   }
 }

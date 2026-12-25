@@ -178,18 +178,19 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   Zonenauswahl und Tracht (bis zur 3D-App, crystallography-common#9).
   `js/kern.js` merkt sich aufgebaute Gruppen, weil `analyzeGroup` bei jedem `buildCrystal` läuft
   (manganite/symcrys#412).
-- **Zelle, Metrik, Indizes:** `CellParameters`, `LatticeBasis`, `CellAngles.isCell` (dazu `GITTER_MIN` aus der
-  Metrik, `kernZelleGueltig`; manganite/symcrys#409), reziproke Basis, Winkel zwischen Flächen, `operationsInBravaisGroup` (Toleranz 10⁻⁶,
-  relativ; wird vervierfacht, bis die erhaltenen Operationen eine Gruppe bilden), teilerfremde und vier Indizes,
+- **Zelle, Metrik, Indizes:** `CellParameters`, `LatticeBasis`, `CellAngles.isCell` (dazu `GITTER_MIN` aus dem
+  Volumen, `kernZelleGueltig`), reziproke Basis, Winkel zwischen Flächen, `operationsInBravaisGroup` (Toleranz 10⁻⁶,
+  relativ; bilden die erhaltenen Operationen keine Gruppe, knapp über der Abweichung, die symcrys mit `NotClosed`
+  nennt), teilerfremde und vier Indizes,
   Zonenachse, `CoordinateChange`. `kernInRahmenDerApp` dreht (c ∥ z, b in der yz-Ebene);
   `kernGitterparameter` rundet auf 12 Stellen. In der App: `reduceInt`, Wahl der rhomboedrischen Achsen
   (`hexSettingOf`), `naechsterGueltiger`, Streckung, Winkel zwischen kartesischen Polen. symcrys bricht bei
   Nullvektor, Bruch oder flachem Gitter ab: Die App prüft Link und Speicher vorher.
 - **Gittersymmetrie:** `LatticeSystem.holohedry` (`kernGittersymmetrie`); nur `2/mb` setzt die App selbst.
 - **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernPiezoelektrisch`).
-- **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `wyckoffPosition`, auch für die Aufstellungen B
+- **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `cartesianWyckoffPosition`, auch für die Aufstellungen B
   und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (nicht kleiner: die Link-Adresse rundet auf 4 Stellen; je Spiegelebene und
-  2-zählige Achse |Rv − v| < 10⁻⁴), Wyckoff-Lage des so festgelegten Pols mit 10⁻⁹, Einrasten (`snapPole`), Pole
+  2-zählige Achse |Rv − v| < 10⁻⁴), dieselbe für die Wyckoff-Lage, Einrasten (`snapPole`), Pole
   aus Miller-Indizes im Rahmen der App (`poleOfHKL`), `det` und `mixed` (`distinctPoles`). Vertreter einer Lage
   mit den Parametern `PARAMETER` = (0,3; 0,17; 0,71); den Startpol der erzeugten Experimente „Polzahl“ nimmt die
   App aus ihrem Formkatalog, auch für die Aufstellungen B.

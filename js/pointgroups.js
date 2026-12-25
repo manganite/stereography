@@ -74,8 +74,8 @@ const mitVorzeichen = (e) => ({
 });
 
 /**
- * Eigenschaften und Symmetrieelemente einer Liste von Operationen (einer Gruppe) aus symcrys, in der Reihenfolge der
- * Blickrichtungen wie bei buildPointGroup.
+ * Eigenschaften und Symmetrieelemente einer Liste von Operationen (einer Gruppe) aus symcrys. Die Reihenfolge
+ * der Achsen und Spiegelnormalen ist nicht festgelegt (`kernElementeVon`); ihre Blickrichtung nennt blickklassen().
  * Rückgabe: { ops, order, centro, chiral, polar, piezo, axes:[{dir, symbol, centre}], mirrors:[normal] }
  * symbol ∈ '2','3','4','6','-3','-4','-6'
  * @param {Mat3[]} ops

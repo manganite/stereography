@@ -116,7 +116,7 @@ function analyseReferenz(ops) {
 
 /**
  * analyzeGroup (aus symcrys) gibt dasselbe wie die Referenz: Achsen und Spiegelnormalen mit kanonischem Vorzeichen, jede
- * einmal (die Reihenfolge ist die der Blickrichtungen von symcrys), zentrosymmetrisch, chiral, polar.
+ * einmal (ihre Reihenfolge ist nicht festgelegt, die Anzeige hängt nicht davon ab), zentrosymmetrisch, chiral, polar.
  * @param {Mat3[]} ops @param {string} text
  */
 function wieReferenz(ops, text) {
@@ -130,6 +130,13 @@ function wieReferenz(ops, text) {
   assert.equal(neu.mirrors.length, ref.mirrors.length, `${text}: Zahl der Spiegelebenen`);
   assert.ok(gleicheMenge(neu.mirrors, ref.mirrors, gleich), `${text}: Spiegelebenen`);
 }
+
+test('jede der 32 Klassen von symcrys hat einen Eintrag in der Gruppenliste (identifyGroup)', async () => {
+  const { CrystalClass } = await import('../lib/kern/index.js');
+  const da = new Set(POINT_GROUPS.map((g) => kernAufstellung(g.id).key));
+  assert.equal(CrystalClass.ALL.length, 32);
+  for (const c of CrystalClass.ALL) assert.ok(da.has(c.symbol()), c.symbol());
+});
 
 test('die Referenz deckt alle 40 Einträge ab', () => {
   assert.deepEqual(Object.keys(ERZEUGENDE).sort(), POINT_GROUPS.map((g) => g.id).sort());
@@ -191,7 +198,7 @@ for (const g of POINT_GROUPS) {
     // piezoelektrisch aus symcrys (allowsProperty an Klasse bzw. Gruppe) gegen die Charakterformel
     assert.equal(neu.piezo, piezoReferenz(alt.ops), 'piezoelektrisch (allowsProperty)');
     assert.equal(analyzeGroup(alt.ops).piezo, piezoReferenz(alt.ops), 'piezoelektrisch (analyzeGroup, allowsProperty)');
-    // analyzeGroup (Elemente aus symcrys describeOperations, polar aus isPolar) wie die Referenz, auch gedreht
+    // analyzeGroup (Elemente aus symcrys symbolPositions und orientation, polar aus isPolar) wie die Referenz, auch gedreht
     wieReferenz(alt.ops, 'analyzeGroup');
     wieReferenz(app.ops, 'analyzeGroup (Operationen aus symcrys)');
     // auch in einem beliebig gedrehten Rahmen (wie die Operationen in Bildschirmkoordinaten, polyhedra.js)

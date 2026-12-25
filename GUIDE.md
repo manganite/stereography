@@ -173,7 +173,8 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   der Gitterbasis, Bahnen (`orbit`, `hklOrbit`, `CartesianGroup.orbit`), Gruppe und Elemente beliebiger
   Operationen (`pointGroup` mit `orientation`, `identifyGroup` nennt Aufstellung A) ebenso aus symcrys. Die Elemente
   einer Gruppe der App und beliebiger Operationen kommen auf demselben Weg aus `symbolPositions` (`elementeAus` in
-  `kern.js`), in der Reihenfolge der Blickrichtungen.
+  `kern.js`). Bei beliebigen Operationen sagt ihre Reihenfolge nichts über die Blickrichtung (die Orientierung ist nicht
+  immer eindeutig); die Zuordnung macht `blickklassen`.
   In der App: Wahl des Achsensymbols (`achsensymbol`) und `canonicalDir`, `det` und `mixed` (`distinctPoles`),
   `ganzeRichtung`, Benennung, Flächenzahl, Eigensymmetrie und offen/geschlossen einer beliebigen Flächenmenge
   (`auxFormName`; symcrys-ts#64), Polyeder,

@@ -345,30 +345,37 @@ export function kernPolbahn(ops, p) {
 }
 
 /**
- * Punktgruppe beliebiger kartesischer Operationen (z. B. eines verzerrten Kristalls) aus symcrys: ihr Schlüssel oder null.
+ * Punktgruppe beliebiger kartesischer Operationen (z. B. eines verzerrten Kristalls) aus symcrys mit ihrer Orientierung.
  * Toleranz die Vorgabe von symcrys (10⁻⁵); die Operationen aus dem Gitter sind auf Rundungsfehler genau orthogonal.
+ * Eine Gruppe von Operationen eines Gitters ist immer eine der 32 Klassen; eine andere ergibt einen Fehler.
  * @param {readonly Mat3[]} ops
- * @returns {string | null}
  */
-export function kernGruppeVon(ops) {
-  return gruppe(ops).pointGroup()?.key().symbol() ?? null;
+function klasseVon(ops) {
+  const p = gruppe(ops).pointGroup();
+  const cls = p?.key();
+  if (!p || !(cls instanceof CrystalClass)) throw new Error('Operationen ohne kristallographische Punktgruppe');
+  return { cls, orientierung: kopie(p.orientation()) };
 }
+
+/** Schlüssel der Punktgruppe beliebiger kartesischer Operationen. @param {readonly Mat3[]} ops @returns {string} */
+export const kernGruppeVon = (ops) => klasseVon(ops).cls.symbol();
 
 /**
  * Eigenschaften, Achsen und Spiegelnormalen beliebiger kartesischer Operationen (auch denen eines verzerrten oder gedrehten
  * Kristalls), im Rahmen der Operationen: die Elemente der Standardaufstellung ihrer Punktgruppe (elementeAus), gedreht mit
- * der Orientierung, die symcrys dazu nennt.
+ * der Orientierung, die symcrys dazu nennt. Wo eine Drehung die Gruppe auf sich abbildet und dabei Positionen des Symbols
+ * vertauscht (222, mm2, mmm, 422, 4mm, 4/mmm, 622, 6mm, 6/mmm), ist die Orientierung nicht eindeutig: Die Reihenfolge
+ * sagt dann nichts über die Blickrichtung. Die Zuordnung macht `blickklassen` (js/pointgroups.js).
  * @param {readonly Mat3[]} ops
  */
 export function kernElementeVon(ops) {
   const g = gruppe(ops);
-  const p = g.pointGroup();
-  const cls = p?.key();
-  if (!p || !(cls instanceof CrystalClass)) throw new Error('Operationen ohne kristallographische Punktgruppe');
+  const { cls, orientierung } = klasseVon(ops);
   const centro = g.isCentrosymmetric();
-  const { axes, mirrors } = elementeAus(cls.standardSetting(), kopie(p.orientation()), centro);
+  const { axes, mirrors } = elementeAus(cls.standardSetting(), orientierung, centro);
   return {
-    centro, chiral: g.isEnantiomorphic(), polar: g.isPolar(), piezo: g.allowsProperty('Piezoelectric'), axes, mirrors,
+    centro, chiral: g.isEnantiomorphic(), polar: g.isPolar(), piezo: g.allowsProperty('Piezoelectric'),
+    axes: axes.map(({ dir, symbol, centre, mirrorPerp }) => ({ dir, symbol, centre, mirrorPerp })), mirrors,
   };
 }
 

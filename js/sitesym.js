@@ -108,7 +108,9 @@ export function snapPole(info, p) {
  */
 export function siteOf(groupId, info, p) {
   const { stab, p: pc } = kernLagesymmetrie(info.ops, p, ON_TOL);
-  const { wy, fs } = kernWyckoffLageVon(groupId, p, ON_TOL);
+  // pc liegt genau auf seinen Elementen. Mit ON_TOL für p könnte bei gleichem Abstand zu zwei Ebenen die Rundung für die
+  // Lage anders entscheiden als für die Lagesymmetrie, weil symcrys sie in seinem Rahmen misst.
+  const { wy, fs } = kernWyckoffLageVon(groupId, pc, 1e-9);
   return { special: stab.length > 1, mult: info.ops.length / stab.length, stab, wy, fs, p: pc };
 }
 

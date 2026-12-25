@@ -271,7 +271,7 @@ export function kernWyckoffLagen(id) {
 
 /**
  * Wyckoff-Lage einer Richtung (Rahmen der App) in einer Punktgruppe der App, aus symcrys. Die Toleranz ist der Abstand des
- * Einheitsvektors vom Element, wie bei `kernLagesymmetrie`; beide nennen deshalb immer dieselbe Lagesymmetrie.
+ * Einheitsvektors vom Element, wie bei `kernLagesymmetrie`.
  * @param {string} id @param {Vec3} p @param {number} toleranz
  * @returns {{ wy: string, fs: string }}
  */

@@ -190,7 +190,7 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
 - **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernPiezoelektrisch`).
 - **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `cartesianWyckoffPosition`, auch für die Aufstellungen B
   und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (nicht kleiner: die Link-Adresse rundet auf 4 Stellen; je Spiegelebene und
-  2-zählige Achse |Rv − v| < 10⁻⁴), dieselbe für die Wyckoff-Lage, Einrasten (`snapPole`), Pole
+  2-zählige Achse |Rv − v| < 10⁻⁴), Wyckoff-Lage des so festgelegten Pols mit 10⁻⁹, Einrasten (`snapPole`), Pole
   aus Miller-Indizes im Rahmen der App (`poleOfHKL`), `det` und `mixed` (`distinctPoles`). Vertreter einer Lage
   mit den Parametern `PARAMETER` = (0,3; 0,17; 0,71); den Startpol der erzeugten Experimente „Polzahl“ nimmt die
   App aus ihrem Formkatalog, auch für die Aufstellungen B.

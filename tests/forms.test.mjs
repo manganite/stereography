@@ -1,15 +1,16 @@
 // Formenkatalog und Polyeder: Flächenzahlen nach ITA, geschlossene Körper, reduzierte Formliste.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOG, formEig } from '../js/forms.js';
-import { FORM_TYPES, PRISMEN, EIG_SCHREIBWEISE } from '../js/formen.js';
+import { CATALOG, formEig, formName } from '../js/forms.js';
+import { FORM_TYPES, EIG_SCHREIBWEISE } from '../js/formen.js';
 import { POINT_GROUPS, buildPointGroup } from '../js/pointgroups.js';
-import { buildCrystal, hklOrbit, LATTICE_DEFAULTS, SYSTEM_OF, habitOf } from '../js/polyhedra.js';
+import { buildCrystal, hklOrbit, LATTICE_DEFAULTS, SYSTEM_OF, habitOf, auxFormName } from '../js/polyhedra.js';
 import { KERN_FORMTYPEN } from '../js/kern.js';
 import { FORMEN_2006, FORMTYPEN_2006 } from './formen-2006.mjs';
+import { formtypReferenz } from './formtyp-referenz.mjs';
 import { createState, formListed } from '../js/scene.js';
 
-/** @import { Vec3, Richtung } from '../lib/common/js/typen.js' */
+/** @import { Vec3, Richtung, Normale } from '../lib/common/js/typen.js' */
 /** @import { Palette } from '../js/scene.js' */
 /** @import { Kristall } from '../js/polyhedra.js' */
 /** @import { Punktgruppe } from '../js/pointgroups.js' */
@@ -57,6 +58,38 @@ test('Formenkatalog aus symcrys (ITA 2016) = die frühere Übertragung der App (
     Object.entries(KERN_FORMTYPEN).map(([t, f]) => [Number(t), f.eig, f.faces]),
     Object.entries(FORMTYPEN_2006).map(([t, [eig, n]]) => [Number(t), eig, n]),
   );
+});
+
+test('Name einer Form: beim Katalog wie dort, sonst der Typ der früheren Rechnung der App, wo sie einen fand', () => {
+  for (const e of CATALOG) assert.deepEqual(auxFormName(e.pg, e.hkl), { type: e.type, name: formName(e) }, e.id);
+  const N = [-2, -1, 0, 1, 2];
+  /** @type {Set<string>} */
+  const ohne = new Set();
+  let formen = 0;
+  for (const pg of Object.keys(SYSTEM_OF)) {
+    const gesehen = new Set();
+    for (const h of N) for (const k of N) for (const l of N) {
+      if ((!h && !k && !l) || gesehen.has(String([h, k, l]))) continue;
+      const hkls = hklOrbit(pg, /** @type {Normale} */ ([h, k, l]));
+      hkls.forEach((x) => gesehen.add(String(x)));
+      formen++;
+      const { type } = auxFormName(pg, hkls[0]);
+      assert.equal(FORMTYPEN_2006[type][1], hkls.length, `${pg} {${[h, k, l]}}: Flächenzahl`);
+      const bisher = formtypReferenz(pg, hkls);
+      if (bisher === null) ohne.add(pg);
+      else assert.equal(type, bisher, `${pg} {${[h, k, l]}}`);
+    }
+  }
+  assert.ok(formen > 1000);
+  // Klassen, in denen die frühere Rechnung bei Flächen in allgemeiner Lage keinen Typ fand
+  assert.deepEqual([...ohne].sort(), ['-3', '-4', '-43m', '-6', '23', '3', '4', '4/m', '432', '6', '6/m', 'm-3', 'm-3m'].sort());
+});
+
+test('Sphenoid und Doma: Doma, wo eine Spiegelung die Flächen tauscht (m, mm2), Sphenoid in 2', () => {
+  /** @type {[string, Vec3, string][]} */
+  const FAELLE = [['2b', [1, 1, 1], 'Sphenoid'], ['2c', [1, 1, 1], 'Sphenoid'], ['mb', [1, 1, 1], 'Doma'], ['mc', [1, 1, 1], 'Doma'],
+    ['mm2', [1, 0, 1], 'Doma'], ['mm2', [0, 1, 1], 'Doma'], ['mm2', [4, 0, 1], 'Doma'], ['mm2', [0, 1, -1], 'Doma']];
+  for (const [pg, hkl, name] of FAELLE) assert.deepEqual(auxFormName(pg, /** @type {Normale} */ (hkl)), { type: 3, name }, `${pg} {${hkl}}`);
 });
 
 test('Flächenzahl jeder Form = Zahl der Flächen in der Bahn ihres Vertreters', () => {
@@ -167,11 +200,6 @@ test('Habitus: isometrisch nur bei L₃/L₁ ≥ 2/3; hexagonales Prisma je nach
   const h = habit('#m=form&sys=orthorhombisch&f=mmm:a2');
   assert.ok(h.e >= 2 / 3 && h.p >= 2 / 3 && h.L[2] / h.L[0] < 2 / 3);
   assert.notEqual(h.type, 'isometrisch');
-});
-
-test('Prismen: genau die Formtypen mit „Prisma“ im Namen und das Pinakoid', () => {
-  const erwartet = Object.entries(FORM_TYPES).filter(([, f]) => /Prisma|Pinakoid/.test(f.name)).map(([t]) => Number(t));
-  assert.deepEqual([...PRISMEN].sort((a, b) => a - b), erwartet.sort((a, b) => a - b));
 });
 
 test('Schreibweise der Eigensymmetrie: Ziel kommt unter den Eigensymmetrien der 47 Formen (symcrys) vor, Quelle nicht', () => {

@@ -10,7 +10,7 @@
 
 import {
   CartesianGroup, CartesianOp, CellAngles, CellParameters, CoordinateChange, CrystalClass, CrystalFormType,
-  CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, LatticeSystem, Rational, SymOp, SymcrysError, Uvw,
+  CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, Rational, SymOp, SymcrysError, Uvw,
 } from '../lib/kern/index.js';
 
 /** @import { Vec3, Mat3, Richtung, Normale } from '../lib/common/js/typen.js' */
@@ -75,17 +75,6 @@ const R_HEX = (() => {
 
 /** Rahmen der App für eine Klasse: Drehung aus dem Rahmen von symcrys oder keine. @param {CrystalClass} cls */
 const rahmen = (cls) => (CrystalSystem.crystalFamily(cls.crystalSystem()) === 'Hexagonal' ? R_HEX : null);
-
-/**
- * Kennung der Gittersymmetrie zu einer Punktgruppe der App: die Holoedrie ihrer Kristallfamilie aus symcrys, im
- * trigonalen System also 6/mmm (hexagonale Achsen, wie die App sie für das Gitter nimmt), nicht 3̄m. Monoklin steht
- * die Kennung der App mit eindeutiger Achse b (`2/mb`), wie das Gitter der App.
- * @param {string} id
- */
-export function kernGittersymmetrie(id) {
-  const h = LatticeSystem.holohedry(CrystalSystem.crystalFamily(kernAufstellung(id).cls.crystalSystem())).symbol();
-  return h === '2/m' ? '2/mb' : h;
-}
 
 /** Drehung aus dem Rahmen von symcrys in den der App bei hexagonalen Achsen (für Tests). @returns {Mat3} */
 export const drehungHexagonal = () => kopie(R_HEX);
@@ -282,6 +271,9 @@ export function kernWyckoffLageVon(id, p, toleranz) {
   return { wy: w.letter(), fs: w.siteSymmetrySymbol() };
 }
 
+/** Nummer eines Formtyps in ITA Tab. 3.2.1.3. @param {CrystalFormType} t */
+const formnummer = (t) => CrystalFormType.ALL.indexOf(t) + 1;
+
 /**
  * Grundformen einer Punktgruppe der App aus symcrys (ITA 2016, Tab. 3.2.3.2), in der Reihenfolge von ITA: je Wyckoff-Lage
  * die Grundformen (Grenzformen nimmt der Katalog nicht auf). sym: Indexmuster in der Schreibweise der App (`hhl (h<l)`,
@@ -296,11 +288,18 @@ export function kernGrundformen(id) {
     // Die Bedingung |h| < |l| bzw. |h| > |l| hat nur hhl (kubisch); CrystalFormType nennt sie für die Form.
     const bedingung = muster === 'hhl' ? CrystalFormType.hhlCondition(t) : undefined;
     return {
-      wy: f.letter(), fs: f.faceSymmetrySymbol(), type: CrystalFormType.ALL.indexOf(t) + 1,
+      wy: f.letter(), fs: f.faceSymmetrySymbol(), type: formnummer(t),
       sym: muster + (bedingung ? (bedingung === 'HSmaller' ? ' (h<l)' : ' (h>l)') : ''), mult: f.multiplicity(),
     };
   });
 }
+
+/**
+ * Formtyp der Form {hkl} einer Punktgruppe der App aus symcrys, auch bei Grenzformen: Nummer der Form (ITA 2016,
+ * Tab. 3.2.1.3). Sphenoid und Doma sind dort ein Typ.
+ * @param {string} id @param {Normale} hkl
+ */
+export const kernFormtyp = (id, hkl) => formnummer(kernAufstellung(id).st.crystalForm(new Hkl(...hkl)).formType());
 
 /**
  * Flächenzahl und Eigensymmetrie der 47 Formen (ITA Tab. 3.2.1.3) aus symcrys, nach Nummer. symcrys nennt die

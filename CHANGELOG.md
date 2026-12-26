@@ -8,9 +8,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- **Rechenkern** auf symcrys v0.19.0: Zellvolumen, Wyckoff-Lage einer Richtung und die Toleranz fast symmetrischer Gitter kommen aus symcrys statt über Umwege (#181). Bedienung, Link-Adressen und Speicher bleiben gleich; nur bei einem von Hand geänderten Link, dessen Gitter um rund 10⁻⁶ von einem symmetrischen abweicht, kann die App eine kleinere, genauere Restsymmetrie nennen.
+- **Rechenkern** auf symcrys v0.20.0: Zellvolumen, Wyckoff-Lage einer Richtung und die Toleranz fast symmetrischer Gitter kommen aus symcrys statt über Umwege (#181). Bedienung, Link-Adressen und Speicher bleiben gleich; nur bei einem von Hand geänderten Link, dessen Gitter um rund 10⁻⁶ von einem symmetrischen abweicht, kann die App eine kleinere, genauere Restsymmetrie nennen.
 - **Symmetrieelemente des Gerüsts bei Kristallformen** kommen aus symcrys auf demselben Weg wie bei den Punktgruppen, statt je Richtung gesammelt zu werden (#180). Die Zeichnungen bleiben gleich.
+- **Namen der Formen** kommen aus symcrys (#182). Bei gestreckten kubischen Kristallen haben jetzt alle Formen der trigonalen Restgruppe einen Namen; einzelnen fehlte er, zum Beispiel den beiden Rhomboedern des entlang [111] gestreckten Pentagondodekaeders.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
+
+### Behoben
+
+- **Beispiel in mm2:** Die drei Formen aus zwei Flächen heissen „Doma“ wie im Formenkatalog, nicht „Sphenoid“: Eine Spiegelung bringt die eine Fläche auf die andere (#182).
 
 ## [1.22.2] - 2026-12-24
 

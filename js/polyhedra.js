@@ -8,17 +8,17 @@
 // Symmetrieoperation im Gitter: W (ganzzahlig), kartesisch R = A W A⁻¹; Indizes: h' = W⁻ᵀ h.
 
 import {
-  inverse, transpose, mul, mulVec, dot, cross, normalize, scale, add, sub, norm,
+  inverse, transpose, mul, mulVec, det, dot, cross, normalize, scale, add, sub, norm,
   solve3, vecEq, fromRows,
 } from './linalg.js';
 import { analyzeGroup, POINT_GROUPS } from './pointgroups.js';
 import {
-  KERN_FORMTYPEN, kernAufstellung, kernFlaechenbahn, kernFlaechenwinkel, kernFlaecheInNeuerBasis, kernGitter, kernGitterOperationen,
-  kernGitterparameter, kernGittersymmetrie, kernGruppeVon, kernRestoperationen, kernReziprok, kernTeilerfremd, kernVierIndizes,
+  kernAufstellung, kernFlaechenbahn, kernFlaechenwinkel, kernFlaecheInNeuerBasis, kernFormtyp, kernGitter, kernGitterOperationen,
+  kernGitterparameter, kernGruppeVon, kernRestoperationen, kernReziprok, kernTeilerfremd, kernVierIndizes,
   kernZelleGueltig, kernZonenachse,
 } from './kern.js';
 import { entryById } from './forms.js';
-import { FORM_TYPES, PRISMEN, EIG_SCHREIBWEISE } from './formen.js';
+import { FORM_TYPES } from './formen.js';
 
 /** @import { Vec3, Mat3, Richtung, Normale } from '../lib/common/js/typen.js' */
 /** @import { Analyse } from './pointgroups.js' */
@@ -195,11 +195,6 @@ export function naechsterGueltiger(lat, k, wunsch, schritt = 1) {
  * @param {Gitterparameter} p
  */
 export const latticeFromParams = (p) => kernGitter(p);
-
-/** Idealgitter des Systems, in dem die kartesischen Operationen aus pointgroups.js gelten. @param {string} sys */
-function idealLattice(sys) {
-  return latticeFromParams({ ...LATTICE_DEFAULTS[sys], ba: 1, ca: 1, ...(sys === 'monoklin' || sys === 'triklin' ? { al: 90, be: 90, ga: 90 } : {}) });
-}
 
 /** Ganzzahlige Gitterdarstellungen W der Operationen einer Punktgruppe (symcrys, Reihenfolge wie buildPointGroup). @param {string} groupId */
 export const latticeOps = (groupId) => kernGitterOperationen(groupId);
@@ -535,9 +530,9 @@ export function buildCrystal(params) {
   }
 
   // Trigonale Restgruppe eines kubischen Kristalls (3 ∥ ⟨111⟩): Indizes in hexagonalen Achsen, Formnamen
-  /** @type {(NonNullable<ReturnType<typeof hexSettingOf>> & { ca: number, orbits: { rep: Normale, name: string | null }[] }) | null} */
+  /** @type {(NonNullable<ReturnType<typeof hexSettingOf>> & { ca: number, orbits: { rep: Normale, name: string }[] }) | null} */
   let hexSetting = null;
-  if (sys === 'kubisch' && reducedAxis && (reducedAxis.symbol === '3' || reducedAxis.symbol === '-3')) {
+  if (sys === 'kubisch' && reduced && reducedAxis && (reducedAxis.symbol === '3' || reducedAxis.symbol === '-3')) {
     const hs = hexSettingOf(reducedAxis.uvw);
     if (hs) {
       /** @param {Richtung} u */
@@ -546,8 +541,9 @@ export function buildCrystal(params) {
         ...hs, ca: len(hs.c) / len(hs.a1),
         orbits: orbitsMain.map((o) => {
           const hkls = o.map(hs.toHex);
-          const n = auxFormName('-3m1', hkls);
-          return { rep: canonicalRep(hkls), name: n ? n.name : null };
+          // Aufstellung A der Restgruppe (3, 3̄, 321, 3m1, 3̄m1) passt zu diesen Achsen: Die 2-zähligen Achsen und
+          // Spiegelnormalen ⟨11̄0⟩ des kubischen Gitters sind hier a₁, a₂ und a₃
+          return { rep: canonicalRep(hkls), name: auxFormName(reduced.id, hkls[0]).name };
         }),
       };
     }
@@ -569,54 +565,21 @@ export function buildCrystal(params) {
   };
 }
 
-const PRISM_TYPES = new Set(PRISMEN);
-
 /**
- * Geometrische Benennung einer Form (auch Grenzformen) nach ITA Tab. 3.2.1.3 (2016; Flächenzahl und Eigensymmetrie aus
- * symcrys): über Flächenzahl, Eigensymmetrie (Stabilisator in der Holoedrie) und offen/geschlossen.
- * Gibt { type, name } zurück oder null.
+ * Deutscher Name der Form {hkl} einer Punktgruppe der App, auch bei Grenzformen; der Formtyp (ITA 2016, Tab. 3.2.1.3) kommt
+ * aus symcrys. Sphenoid und Doma sind dort ein Typ: Doma, wenn eine Spiegelung die eine Fläche auf die andere bringt (m,
+ * mm2), sonst Sphenoid (2).
  * @param {string} groupId
- * @param {Normale[]} hkls
- * @returns {{ type: number, name: string } | null}
+ * @param {Normale} hkl eine Fläche der Form
+ * @returns {{ type: number, name: string }}
  */
-export function auxFormName(groupId, hkls) {
-  const sys = SYSTEM_OF[groupId];
-  const n = hkls.length;
-  const A0 = idealLattice(sys);
-  const B0 = kernReziprok(A0);
-  const normals = hkls.map((h) => normalize(mulVec(B0, h)));
-  if (n === 1) return { type: 1, name: FORM_TYPES[1].name };
-  if (n === 2) {
-    if (vecEq(normals[0], scale(normals[1], -1))) return { type: 2, name: FORM_TYPES[2].name };
-    const k = kernFlaechenbahn(groupId, hkls[0]).find((f) => hklKey(f.hkl) === hklKey(hkls[1]))?.ops[0];
-    const W = k === undefined ? undefined : latticeOps(groupId)[k];
-    const d = W ? Math.round(W[0][0] * (W[1][1] * W[2][2] - W[1][2] * W[2][1]) - W[0][1] * (W[1][0] * W[2][2] - W[1][2] * W[2][0]) + W[0][2] * (W[1][0] * W[2][1] - W[1][1] * W[2][0])) : 1;
-    return { type: 3, name: d < 0 ? /** @type {string} */ (FORM_TYPES[3].alt) : FORM_TYPES[3].name };
-  }
-  // offen (Prisma): alle Normalen senkrecht zu einer gemeinsamen Richtung
-  let open = false;
-  for (let i = 0; i < n && !open; i++) for (let j = i + 1; j < n && !open; j++) {
-    const d = cross(normals[i], normals[j]);
-    if (norm(d) < 1e-6) continue;
-    const u = normalize(d);
-    if (normals.every((v) => Math.abs(dot(v, u)) < 1e-6)) open = true;
-  }
-  if (sys === 'triklin' || sys === 'monoklin') return n === 4 && open ? { type: 6, name: FORM_TYPES[6].name } : null;
-  const keys = new Set(hkls.map(hklKey));
-  // Stabilisator der Flächen in der Holoedrie: die Operationen, die jede Fläche auf eine der Flächen bringen (Bahnen aus symcrys)
-  const holo = kernGittersymmetrie(groupId);
-  const Wh = latticeOps(holo);
-  let stab = new Set(Wh.map((W, i) => i));
-  for (const h of hkls) {
-    const hin = new Set(kernFlaechenbahn(holo, h).filter((f) => keys.has(hklKey(f.hkl))).flatMap((f) => f.ops));
-    stab = new Set([...stab].filter((i) => hin.has(i)));
-  }
-  const Hs = [...stab].sort((a, b) => a - b).map((i) => Wh[i]);
-  const eigId = identifyGroup(Hs.map((W) => mul(mul(A0, W), inverse(A0)))).hm;
-  const eig = EIG_SCHREIBWEISE[eigId] || eigId;
-  const cands = Object.entries(FORM_TYPES).filter(([t]) => KERN_FORMTYPEN[Number(t)].eig === eig && KERN_FORMTYPEN[Number(t)].faces === n && PRISM_TYPES.has(Number(t)) === open);
-  if (cands.length === 1) return { type: Number(cands[0][0]), name: cands[0][1].name };
-  return null;
+export function auxFormName(groupId, hkl) {
+  const type = kernFormtyp(groupId, hkl);
+  const { name, alt } = FORM_TYPES[type];
+  if (!alt) return { type, name };
+  const Ws = latticeOps(groupId);
+  const spiegelung = kernFlaechenbahn(groupId, hkl).some((f) => hklKey(f.hkl) !== hklKey(hkl) && f.ops.some((k) => det(Ws[k]) < 0));
+  return { type, name: spiegelung ? alt : name };
 }
 
 /**

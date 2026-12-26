@@ -67,13 +67,10 @@ export const FORM_TYPES = {
   47: { name: 'Hexakisoktaeder (Hexaoktaeder)' },
 };
 
-/** Formtypen der Prismen und des Pinakoids (Flächen parallel zu einer gemeinsamen Richtung; Pedion und Sphenoid/Doma erfüllen das auch, gehören aber nicht dazu, auxFormName erkennt sie über die Flächenzahl). */
-export const PRISMEN = [2, 6, 10, 15, 18, 22, 25, 30];
-
 /**
  * Eigensymmetrie in der Schreibweise von ITA Tab. 3.2.1.3 (wie symcrys sie gibt): das Symbol der jeweils anderen
- * Aufstellung derselben Punktgruppe (6̄m2 → 6̄2m, 4̄m2 → 4̄2m). Für die Suche nach dem Formtyp (auxFormName) und den
- * Vergleich einer Eigensymmetrie mit dem Symbol einer Punktgruppe.
+ * Aufstellung derselben Punktgruppe (6̄m2 → 6̄2m, 4̄m2 → 4̄2m). Für den Vergleich
+ * einer Eigensymmetrie mit dem Symbol einer Punktgruppe.
  * @type {Record<string, string>}
  */
 export const EIG_SCHREIBWEISE = { '-6m2': '-62m', '-4m2': '-42m' };

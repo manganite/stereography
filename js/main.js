@@ -10,7 +10,6 @@ import {
 } from './polyhedra.js';
 import { CATALOG, formName, formEig } from './forms.js';
 import { EIG_SCHREIBWEISE } from './formen.js';
-import { KERN_FORMTYPEN } from './kern.js';
 import { buildSVG, unproject, project, symbolIcon, C } from './stereogram.js';
 import { hmHTML, hmText, hmParts, hmLabel, hklHTML, indices, esc } from '../lib/common/js/format.js';
 import { normalize } from './linalg.js';
@@ -765,8 +764,8 @@ function updateLegendPoly(C, col, fwClasses) {
   if (C.example) {
     const hex4 = C.hex && state.poly.bravais;
     C.forms.forEach((F, i) => {
-      const n = auxFormName(C.groupId, F.hkls);
-      items.push(`<span class="lg"><i class="sw" style="background:${formColor(col, i)}"></i><span>${n ? n.name : 'Form'} ${hklHTML(F.rep, hex4, ['{', '}'])}</span></span>`);
+      const n = auxFormName(C.groupId, F.rep);
+      items.push(`<span class="lg"><i class="sw" style="background:${formColor(col, i)}"></i><span>${n.name} ${hklHTML(F.rep, hex4, ['{', '}'])}</span></span>`);
     });
   }
   if (C.auxForms.length && !state.poly.open) items.push(`<span class="lg"><i class="sw" style="background:${col.muted}"></i>Ergänzungsform</span>`);
@@ -797,7 +796,6 @@ let explainOpen = false;
 try { explainOpen = localStorage.getItem('stereo-explain') === 'offen'; } catch { /* Speicher nicht verfügbar */ }
 /** @param {string} html */
 const explain = (html) => (html ? `<details class="explain"${explainOpen ? ' open' : ''}><summary>Erläuterungen</summary>${html}</details>` : '');
-const FORM_TYPES_EIG = Object.fromEntries(Object.entries(KERN_FORMTYPEN).map(([k, v]) => [k, v.eig]));
 
 /** Name eines Achsensymbols, Mehrzahl mit n > 1. @param {string} symbol @param {number} n */
 function axisName(symbol, n) {
@@ -977,8 +975,8 @@ function updateInfoPoly(C, col) {
       <div><dt>${skriptTerm('φ (Azimut ab →, im Uhrzeigersinn)', 'koordinaten')}</dt><dd class="num">${Math.hypot(f.normal[0], f.normal[1]) < 1e-6 ? '– (Pol im Zentrum)' : phi.toFixed(1) + '°'}</dd></div></dl></div>`;
   }
   const auxList = C.auxReps.map((a) => {
-    const n = auxFormName(C.groupId, a.hkls);
-    return `<li>${brace(a.rep)} ${n ? n.name : 'Form'}, ${a.hkls.length} Fläche${a.hkls.length > 1 ? 'n' : ''}</li>`;
+    const n = auxFormName(C.groupId, a.rep);
+    return `<li>${brace(a.rep)} ${n.name}, ${a.hkls.length} Fläche${a.hkls.length > 1 ? 'n' : ''}</li>`;
   }).join('');
   let aux = '';
   if (C.auxReps.length) {
@@ -999,7 +997,7 @@ function updateInfoPoly(C, col) {
       const hexPart = (i) => {
         if (!hs) return '';
         const o = hs.orbits[i];
-        return ` → ${o.name ? o.name + ' ' : ''}${hklHTML(o.rep, false, ['{', '}'])} = ${hklHTML(o.rep, true, ['{', '}'])}`;
+        return ` → ${o.name} ${hklHTML(o.rep, false, ['{', '}'])} = ${hklHTML(o.rep, true, ['{', '}'])}`;
       };
       const parts = C.orbitsMain.map((o, i) => `<li><i class="sw" style="background:${C.orbitsMain.length > 1 ? oc[i % oc.length] : col.crystal}"></i>${brace(o.rep)}, ${o.hkls.length} Fläche${o.hkls.length > 1 ? 'n' : ''}${hexPart(i)}</li>`).join('');
       const hexNote = hs
@@ -1067,10 +1065,9 @@ function updateInfoPoly(C, col) {
   if (C.example) {
     const ex = C.example;
     const rows = C.forms.map((F, i) => {
-      const n = auxFormName(C.groupId, F.hkls);
-      const eig = n && FORM_TYPES_EIG[n.type];
-      return `<tr class="${F.present ? '' : 'gone'}"><td><i class="sw" style="background:${formColor(col, i)}"></i>${n ? n.name : 'Form'}</td><td>${brace(F.rep)}</td>
-        <td class="num">${F.present < F.hkls.length ? `${F.present} von ${F.hkls.length}` : F.hkls.length}</td><td>${eig ? hmHTML(eig) : '–'}</td></tr>`;
+      const n = auxFormName(C.groupId, F.rep);
+      return `<tr class="${F.present ? '' : 'gone'}"><td><i class="sw" style="background:${formColor(col, i)}"></i>${n.name}</td><td>${brace(F.rep)}</td>
+        <td class="num">${F.present < F.hkls.length ? `${F.present} von ${F.hkls.length}` : F.hkls.length}</td><td>${hmHTML(formEig(n))}</td></tr>`;
     }).join('');
     const gone = C.forms.some((F) => F.present < F.hkls.length);
     setInfo(`
@@ -1096,10 +1093,7 @@ function updateInfoPoly(C, col) {
     return;
   }
   // Tracht und Habitus (Begriffe nach Borchardt-Ott & Sowa, Abschn. 5.2)
-  const trachtHTML = [`${formName(e)} ${brace(e.hkl)}`, ...C.auxReps.map((a) => {
-    const n = auxFormName(C.groupId, a.hkls);
-    return `${n ? n.name : 'Form'} ${brace(a.rep)}`;
-  })].join(' + ') + (state.poly.open && C.auxReps.length ? ' <span class="muted">(Ergänzungsformen ausgeblendet)</span>' : '');
+  const trachtHTML = [`${formName(e)} ${brace(e.hkl)}`, ...C.auxReps.map((a) => `${auxFormName(C.groupId, a.rep).name} ${brace(a.rep)}`)].join(' + ') + (state.poly.open && C.auxReps.length ? ' <span class="muted">(Ergänzungsformen ausgeblendet)</span>' : '');
   // allgemeine Form mit höherer Eigensymmetrie: auf die geometrisch gleiche Form hinweisen
   let twinNote = '';
   /** @param {string} s */

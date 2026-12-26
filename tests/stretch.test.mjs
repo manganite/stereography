@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG } from '../js/forms.js';
 import { buildCrystal, LATTICE_DEFAULTS, SYSTEM_OF, STRETCH_DIRS, hexSettingOf } from '../js/polyhedra.js';
+import { formtypReferenz } from './formtyp-referenz.mjs';
+import { FORM_TYPES } from '../js/formen.js';
 import { createState, hashOf, applyHashTo, currentStretch, breakModeOf, effectiveLat, freeLat, polyCrystal } from '../js/scene.js';
 
 /** @import { Vec3, Richtung, Normale } from '../lib/common/js/typen.js' */
@@ -67,6 +69,33 @@ test('Oktaeder entlang [111]: Pinakoid + Rhomboeder; Rhombendodekaeder: Rhomboed
   assert.deepEqual(O.hexSetting.orbits.map((o) => o.name).sort(), ['Pinakoid', 'Rhomboeder']);
   const R = build('m-3m:c40', [1, 1, 1], 1.4);
   assert.deepEqual(R.hexSetting.orbits.map((o) => o.name).sort(), ['Hexagonales Prisma', 'Rhomboeder']);
+});
+
+test('Namen der trigonalen Restformen aller kubischen Formen: wie die frühere Rechnung, wo sie einen Namen fand', () => {
+  let verglichen = 0;
+  const restgruppen = new Set();
+  for (const e of CATALOG.filter((x) => SYSTEM_OF[x.pg] === 'kubisch')) for (const d of [[1, 1, 1], [1, -1, 1], [-1, 1, 1], [1, 1, -1]]) {
+    const C = build(e.id, d, 1.3);
+    restgruppen.add(C.reduced.id);
+    C.orbitsMain.forEach((o, i) => {
+      const bisher = formtypReferenz('-3m1', o.hkls.map(C.hexSetting.toHex));
+      if (bisher === null) return;
+      verglichen++;
+      assert.equal(C.hexSetting.orbits[i].name, FORM_TYPES[bisher].name, `${e.id} entlang [${d}], ${o.rep}`);
+    });
+  }
+  assert.ok(verglichen > 100);
+  assert.deepEqual([...restgruppen].sort(), ['-3', '-3m1', '3', '321', '3m1']);
+});
+
+test('Restformen, die die frühere Rechnung nicht benannte: Prisma, wo die Flächen parallel zu [111] sind', () => {
+  // Die Flächen der Restform enthalten [111], wenn h + k + l = 0 (kubische Indizes)
+  /** @type {[string, string, string][]} */
+  const FAELLE = [['23:c36', 'Trigonale Pyramide', 'Trigonales Prisma'], ['m-3:d41', 'Rhomboeder', 'Hexagonales Prisma'], ['m-3:c37', 'Rhomboeder', 'Hexagonales Prisma']];
+  for (const [id, name, prisma] of FAELLE) {
+    const C = build(id, [1, 1, 1], 1.3);
+    C.orbitsMain.forEach((o, i) => assert.equal(C.hexSetting.orbits[i].name, o.rep[0] + o.rep[1] + o.rep[2] === 0 ? prisma : name, `${id}, ${o.rep}`));
+  }
 });
 
 test('gestreckter Würfel = Rhomboeder {101̄1} in 3̄m1 mit c/a = s·√(3/2) (gleiche Flächenwinkel und Gestalt)', () => {

@@ -71,12 +71,20 @@ const info = (p) => p.locator('#info').innerText();
 const gedrueckt = async (p, sel) => (await p.locator(sel).getAttribute('aria-pressed')) === 'true';
 
 /**
+ * Das Neuzeichnen nach einer Handlung abwarten: Die App zeichnet im nächsten Bild. Fällt das zwischen Drücken und
+ * Loslassen eines Klicks auf einen Pol, ist der gedrückte Trefferkreis weg, und Chromium löst keinen Klick aus.
+ * @param {Page} p
+ */
+const gezeichnet = (p) => p.evaluate(() => new Promise((fertig) => { requestAnimationFrame(() => requestAnimationFrame(fertig)); }));
+
+/**
  * Zwei verschiedene Flächenpole im Stereogramm antippen (Trefferkreise .hit, verschiedene Stellen, nicht gegenüber auf
  * dem Grundkreis: zwei Gegenpole wie (100) und (1̄00) legen keine Zone fest). Welche Pole zuerst kommen, hängt von der
  * Reihenfolge der Operationen ab.
  * @param {Page} p
  */
 async function zweiPole(p) {
+  await gezeichnet(p);
   const pole = await p.evaluate(() => {
     const hits = /** @type {SVGGraphicsElement[]} */ ([...document.querySelectorAll('#stereo .hit')]);
     const k = (hits[0]?.ownerSVGElement ?? document.body).getBoundingClientRect();
@@ -92,7 +100,10 @@ async function zweiPole(p) {
     }
     return out;
   });
-  for (const q of pole) await p.mouse.click(q.x, q.y);
+  for (const q of pole) {
+    await p.mouse.click(q.x, q.y);
+    await gezeichnet(p);
+  }
   return pole.length;
 }
 
@@ -123,7 +134,8 @@ try {
   await p.click('#zone-btn');
   pruefe(await gedrueckt(p, '#zone-btn') && !await gedrueckt(p, '#angle-btn'), 'Kristallformen: „Zone“ gewählt');
   pruefe(await zweiPole(p) === 2, 'Kristallformen: zwei Pole gefunden');
-  pruefe(await p.waitForFunction(() => decodeURIComponent(location.hash).includes('zonen='), null, { timeout: 5000 }).then(() => true, () => false), 'Kristallformen: Zone in der Link-Adresse');
+  const zone = await p.waitForFunction(() => decodeURIComponent(location.hash).includes('zonen='), null, { timeout: 5000 }).then(() => true, () => false);
+  pruefe(zone, `Kristallformen: Zone in der Link-Adresse${zone ? '' : ` (${decodeURIComponent(new URL(p.url()).hash)})`}`);
   await p.click('#angle-btn');
   pruefe(await gedrueckt(p, '#angle-btn') && !await gedrueckt(p, '#zone-btn'), 'Kristallformen: „Winkel“ wählt „Zone“ ab');
   await zweiPole(p);

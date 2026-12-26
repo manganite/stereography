@@ -85,6 +85,18 @@ test('Name einer Form: beim Katalog wie dort, sonst der Typ der früheren Rechnu
   assert.deepEqual([...ohne].sort(), ['-3', '-4', '-43m', '-6', '23', '3', '4', '4/m', '432', '6', '6/m', 'm-3', 'm-3m'].sort());
 });
 
+test('Grenzformen in allgemeiner Lage, die die frühere Rechnung nicht benannte (ITA Tab. 3.2.3.2)', () => {
+  /** @type {[string, Vec3, string][]} */
+  const FAELLE = [
+    ['3', [2, 1, 0], 'Trigonales Prisma'], ['-3', [2, 1, 0], 'Hexagonales Prisma'],
+    ['4', [2, 1, 0], 'Tetragonales Prisma'], ['-4', [2, 1, 0], 'Tetragonales Prisma'], ['4/m', [2, 1, 0], 'Tetragonales Prisma'],
+    ['6', [2, 1, 0], 'Hexagonales Prisma'], ['-6', [2, 1, 0], 'Trigonales Prisma'], ['6/m', [2, 1, 0], 'Hexagonales Prisma'],
+    ['23', [2, 1, 0], 'Pentagondodekaeder (Pyritoeder)'], ['m-3', [2, 1, 0], 'Pentagondodekaeder (Pyritoeder)'],
+    ['432', [2, 1, 0], 'Tetrakishexaeder (Tetrahexaeder)'], ['-43m', [2, 1, 0], 'Tetrakishexaeder (Tetrahexaeder)'],
+  ];
+  for (const [pg, hkl, name] of FAELLE) assert.equal(auxFormName(pg, /** @type {Normale} */ (hkl)).name, name, `${pg} {${hkl}}`);
+});
+
 test('Sphenoid und Doma: Doma, wo eine Spiegelung die Flächen tauscht (m, mm2), Sphenoid in 2', () => {
   /** @type {[string, Vec3, string][]} */
   const FAELLE = [['2b', [1, 1, 1], 'Sphenoid'], ['2c', [1, 1, 1], 'Sphenoid'], ['mb', [1, 1, 1], 'Doma'], ['mc', [1, 1, 1], 'Doma'],

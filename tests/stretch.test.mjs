@@ -88,6 +88,16 @@ test('Namen der trigonalen Restformen aller kubischen Formen: wie die frühere R
   assert.deepEqual([...restgruppen].sort(), ['-3', '-3m1', '3', '321', '3m1']);
 });
 
+test('Restformen, die die frühere Rechnung nicht benannte: Prisma, wo die Flächen parallel zu [111] sind', () => {
+  // Die Flächen der Restform enthalten [111], wenn h + k + l = 0 (kubische Indizes)
+  /** @type {[string, string, string][]} */
+  const FAELLE = [['23:c36', 'Trigonale Pyramide', 'Trigonales Prisma'], ['m-3:d41', 'Rhomboeder', 'Hexagonales Prisma'], ['m-3:c37', 'Rhomboeder', 'Hexagonales Prisma']];
+  for (const [id, name, prisma] of FAELLE) {
+    const C = build(id, [1, 1, 1], 1.3);
+    C.orbitsMain.forEach((o, i) => assert.equal(C.hexSetting.orbits[i].name, o.rep[0] + o.rep[1] + o.rep[2] === 0 ? prisma : name, `${id}, ${o.rep}`));
+  }
+});
+
 test('gestreckter Würfel = Rhomboeder {101̄1} in 3̄m1 mit c/a = s·√(3/2) (gleiche Flächenwinkel und Gestalt)', () => {
   const s = 1.45;
   const A = build('m-3m:a34', [1, 1, 1], s);

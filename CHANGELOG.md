@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.22.3] - 2026-12-26
+
+Die Domen in mm2 heissen jetzt überall „Doma“, auch im Beispielkristall. Der Rechenkern ist auf dem neuesten Stand; Bedienung, Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
 - **Rechenkern** auf symcrys v0.20.0: Zellvolumen, Wyckoff-Lage einer Richtung und die Toleranz fast symmetrischer Gitter kommen aus symcrys statt über Umwege (#181). Bedienung, Link-Adressen und Speicher bleiben gleich; nur bei einem von Hand geänderten Link, dessen Gitter um rund 10⁻⁶ von einem symmetrischen abweicht, kann die App eine kleinere, genauere Restsymmetrie nennen.
@@ -15,7 +19,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Behoben
 
-- **Doma in mm2:** Formen aus zwei Flächen heissen auch im Beispiel und als Ergänzungsformen „Doma“ wie im Formenkatalog, nicht „Sphenoid“: Eine Spiegelung bringt die eine Fläche auf die andere (#182).
+- **Doma in mm2:** Formen aus zwei zueinander geneigten Flächen heissen auch im Beispiel und als Ergänzungsformen „Doma“ wie im Formenkatalog, nicht „Sphenoid“: Eine Spiegelung bringt die eine Fläche auf die andere (#182).
 
 ## [1.22.2] - 2026-12-24
 
@@ -504,7 +508,8 @@ Erste Version mit Versionsnummer. Sie fasst den Stand nach den Pull Requests #1 
 - **Offline-Betrieb:** Service Worker hält alle Dateien vor; die App läuft nach dem ersten Aufruf auch ohne Netz, auch als Web-App auf dem Homescreen.
 - Versionsnummer im Fuss der App, automatische Tests (GitHub Actions) und Veröffentlichung über Release-Tags.
 
-[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.2...HEAD
+[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.3...HEAD
+[1.22.3]: https://github.com/manganite/stereography/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/manganite/stereography/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/manganite/stereography/compare/v1.22.0...v1.22.1
 [1.22.0]: https://github.com/manganite/stereography/compare/v1.21.0...v1.22.0

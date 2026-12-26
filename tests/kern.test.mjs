@@ -10,7 +10,7 @@ import {
   HEX_A, HEX_B, POINT_GROUPS, analyzeGroup, buildPointGroup, canonicalDir, latticeToCart,
 } from '../js/pointgroups.js';
 import { symmetryDirectionsReferenz } from './blickrichtungen-referenz.mjs';
-import { drehungHexagonal, kernAufstellung, kernElemente, kernGittersymmetrie, kernOperationen } from '../js/kern.js';
+import { drehungHexagonal, kernAufstellung, kernElemente, kernOperationen } from '../js/kern.js';
 import { SYSTEM_OF } from '../js/polyhedra.js';
 import { I3, add, det, inversion, matEq, mirror, mul, neg, normalize, rot, rotInv, rotation, scale, trace, transpose } from '../js/linalg.js';
 
@@ -261,14 +261,6 @@ test('Rahmen gegen ITA: in P321 führt (2) 3⁺ a in b über, (5) 2 x,0,0 hält 
 
 test('kernAufstellung: unbekannte Kennungen ergeben einen Fehler', () => {
   for (const id of ['2a', 'xyz', 'R3', '5']) assert.throws(() => kernAufstellung(id), /fehlt in symcrys/);
-});
-
-test('Gittersymmetrie je Eintrag (holohedry von symcrys) gleich der früheren Tabelle der App', () => {
-  // Unabhängige Referenz: die Tabelle HOLOHEDRY, die bis v1.21 in js/polyhedra.js stand (Gittersymmetrie je System,
-  // trigonal mit hexagonalen Achsen, monoklin mit der Kennung 2/mb der App).
-  /** @type {Record<string, string>} */
-  const referenz = { triklin: '-1', monoklin: '2/mb', orthorhombisch: 'mmm', tetragonal: '4/mmm', trigonal: '6/mmm', hexagonal: '6/mmm', kubisch: 'm-3m' };
-  for (const id of Object.keys(SYSTEM_OF)) assert.equal(kernGittersymmetrie(id), referenz[SYSTEM_OF[id]], id);
 });
 
 // ---- Geometrie der Zelle aus symcrys 0.8.0 gegen die frühere Rechnung der App (tests/geometrie-referenz.mjs) ----

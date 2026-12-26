@@ -140,8 +140,8 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 
 ## Daten getrennt vom Code (Leitfaden Abschn. 9)
 
-- Datendateien: `punktgruppen.js` (Kenndaten, Systeme), `formen.js` (Namen der 47 Formen, Prismen, Schreibweise der
-  Eigensymmetrie `EIG_SCHREIBWEISE`, `PRISMEN`, je Punktgruppe Kennungen, Vertreter und Namensvariante),
+- Datendateien: `punktgruppen.js` (Kenndaten, Systeme), `formen.js` (Namen der 47 Formen, Schreibweise der
+  Eigensymmetrie `EIG_SCHREIBWEISE`, je Punktgruppe Kennungen, Vertreter und Namensvariante),
   `aufstellungen.js`, `examples.js`, `quiz-bank.js`, `hilfetexte.js`, `hilfe-anleitung.js`. Flächenzahlen,
   Eigensymmetrie und Lagen kommen aus symcrys.
 - Im Code bleiben: `LATTICE_DEFAULTS`, `FREE_PARAMS`, `STRETCH_DIRS`, `GITTER_BEREICH` (`polyhedra.js`),
@@ -168,7 +168,9 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
 - **Blickrichtungen** aus `symbolPositions` (`kernBlickrichtungen`), mit Vertretern und Vorzeichen von symcrys;
   Bezeichnungen (`BLICK_BEZEICHNUNG`), Rahmen
   und Regel der Ansicht (`viewDirections`, `blickklassen`) sind die der App.
-- **Formen:** `crystalForms`, `CrystalFormType` (`kernGrundformen`, `KERN_FORMTYPEN`); `forms.js` legt sie mit
+- **Formen:** `crystalForms`, `CrystalFormType` (`kernGrundformen`, `KERN_FORMTYPEN`), der Typ der Form zu einer
+  Fläche, auch bei Grenzformen, aus `crystalForm` (`kernFormtyp`); `auxFormName` wählt dazu nur den deutschen Namen und
+  unterscheidet Sphenoid und Doma, die in ITA ein Typ sind (Doma in m und mm2). `forms.js` legt sie mit
   `formen.js` zusammen und bricht ab, wenn symcrys eine andere Kennung `f=` oder Reihenfolge gäbe. Operationen in
   der Gitterbasis, Bahnen (`orbit`, `hklOrbit`, `CartesianGroup.orbit`), Gruppe und Elemente beliebiger
   Operationen (`pointGroup` mit `orientation`, `identifyGroup` nennt Aufstellung A) ebenso aus symcrys. Die Elemente
@@ -176,8 +178,7 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   `kern.js`). Bei beliebigen Operationen sagt ihre Reihenfolge nichts über die Blickrichtung (die Orientierung ist nicht
   immer eindeutig); die Zuordnung macht `blickklassen`.
   In der App: Wahl des Achsensymbols (`achsensymbol`) und `canonicalDir`, `det` und `mixed` (`distinctPoles`),
-  `ganzeRichtung`, Benennung, Flächenzahl, Eigensymmetrie und offen/geschlossen einer beliebigen Flächenmenge
-  (`auxFormName`; symcrys-ts#64), Polyeder,
+  `ganzeRichtung`, Polyeder,
   Zonenauswahl und Tracht (bis zur 3D-App, crystallography-common#9).
   `js/kern.js` merkt sich aufgebaute Gruppen, weil `analyzeGroup` bei jedem `buildCrystal` läuft
   (manganite/symcrys#412).
@@ -189,7 +190,6 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   `kernGitterparameter` rundet auf 12 Stellen. In der App: `reduceInt`, Wahl der rhomboedrischen Achsen
   (`hexSettingOf`), `naechsterGueltiger`, Streckung, Winkel zwischen kartesischen Polen. symcrys bricht bei
   Nullvektor, Bruch oder flachem Gitter ab: Die App prüft Link und Speicher vorher.
-- **Gittersymmetrie:** `LatticeSystem.holohedry` (`kernGittersymmetrie`); nur `2/mb` setzt die App selbst.
 - **Piezoelektrisch:** `allowsProperty('Piezoelectric')` (`kernElemente`, `kernElementeVon`).
 - **Lagesymmetrie, Wyckoff:** `siteSymmetry`, `wyckoffPositions`, `cartesianWyckoffPosition`, auch für die Aufstellungen B
   und monoklin Achse c. In `js/sitesym.js`: Toleranz 5·10⁻⁵ für „liegt auf dem Element“ (nicht kleiner: die Link-Adresse rundet auf 4 Stellen; je Spiegelebene und
@@ -199,7 +199,7 @@ die Gruppen für die App zusammen. Probleme und Ideen zu symcrys werden dort als
   App aus ihrem Formkatalog, auch für die Aufstellungen B.
 - **Unabhängige Referenzen der Tests:** `tests/kern.test.mjs` prüft symcrys gegen die früheren Erzeugenden und die
   Analyse der App (`analyseReferenz`); `tests/blickrichtungen-referenz.mjs`, `tests/formen-2006.mjs`,
-  `tests/geometrie-referenz.mjs`, die frühere Charakterformel der Piezoelektrizität in `tests/kern.test.mjs`.
+  `tests/geometrie-referenz.mjs`, `tests/formtyp-referenz.mjs`, die frühere Charakterformel der Piezoelektrizität in `tests/kern.test.mjs`.
 - `blick=1–3` ist ein allgemeiner Link-Parameter; plane-groups verlinkt damit die 10 polaren Punktgruppen. Ändern
   nur nach Leitfaden Abschn. 8 (PR in plane-groups, Releases abstimmen); `tests/views.test.mjs` sichert ihn.
 

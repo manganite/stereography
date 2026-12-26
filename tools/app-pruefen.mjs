@@ -92,7 +92,12 @@ async function zweiPole(p) {
     }
     return out;
   });
-  for (const q of pole) await p.mouse.click(q.x, q.y);
+  for (const q of pole) {
+    await p.mouse.click(q.x, q.y);
+    // Die App zeichnet im nächsten Bild neu. Fällt das zwischen Drücken und Loslassen des nächsten Klicks, ist der
+    // gedrückte Trefferkreis weg, und Chromium löst keinen Klick aus. Deshalb das Neuzeichnen abwarten.
+    await p.evaluate(() => new Promise((fertig) => { requestAnimationFrame(() => requestAnimationFrame(fertig)); }));
+  }
   return pole.length;
 }
 
@@ -123,7 +128,7 @@ try {
   await p.click('#zone-btn');
   pruefe(await gedrueckt(p, '#zone-btn') && !await gedrueckt(p, '#angle-btn'), 'Kristallformen: „Zone“ gewählt');
   pruefe(await zweiPole(p) === 2, 'Kristallformen: zwei Pole gefunden');
-  pruefe(await p.waitForFunction(() => decodeURIComponent(location.hash).includes('zonen='), null, { timeout: 5000 }).then(() => true, () => false), 'Kristallformen: Zone in der Link-Adresse');
+  pruefe(await p.waitForFunction(() => decodeURIComponent(location.hash).includes('zonen='), null, { timeout: 5000 }).then(() => true, () => false), `Kristallformen: Zone in der Link-Adresse (${new URL(p.url()).hash})`);
   await p.click('#angle-btn');
   pruefe(await gedrueckt(p, '#angle-btn') && !await gedrueckt(p, '#zone-btn'), 'Kristallformen: „Winkel“ wählt „Zone“ ab');
   await zweiPole(p);

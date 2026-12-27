@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.22.4] - 2026-12-27
+
+Eine gehaltene Eingabetaste wirkt nur noch dort, wo sie gedrückt wurde, und beim Bedienen mit der Tastatur geht der Fokus in „Erste Schritte“ und im Quiz nicht mehr verloren. Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
 - **Gemeinsame Grundlage** auf crystallography-common v0.27.1.
@@ -517,7 +521,8 @@ Erste Version mit Versionsnummer. Sie fasst den Stand nach den Pull Requests #1 
 - **Offline-Betrieb:** Service Worker hält alle Dateien vor; die App läuft nach dem ersten Aufruf auch ohne Netz, auch als Web-App auf dem Homescreen.
 - Versionsnummer im Fuss der App, automatische Tests (GitHub Actions) und Veröffentlichung über Release-Tags.
 
-[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.3...HEAD
+[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.4...HEAD
+[1.22.4]: https://github.com/manganite/stereography/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/manganite/stereography/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/manganite/stereography/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/manganite/stereography/compare/v1.22.0...v1.22.1

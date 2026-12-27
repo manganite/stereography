@@ -35,12 +35,12 @@ const KONSOLE = new WeakMap();
 
 /**
  * Neue Seite in einem eigenen Kontext (Speicher leer, Erste Schritte gesehen).
- * @param {{ width: number, height: number }} viewport @param {boolean} [telefon]
+ * @param {{ width: number, height: number }} viewport @param {boolean} [telefon] @param {boolean} [gesehen] Erste Schritte schon gesehen
  * @returns {Promise<Page>}
  */
-async function seite(viewport, telefon = false) {
+async function seite(viewport, telefon = false, gesehen = true) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce', ...(telefon ? { hasTouch: true, isMobile: true } : {}) });
-  await ctx.addInitScript(() => { try { localStorage.setItem('stereo-intro', 'pg,poly'); } catch { /* ohne Speicher */ } });
+  if (gesehen) await ctx.addInitScript(() => { try { localStorage.setItem('stereo-intro', 'pg,poly'); } catch { /* ohne Speicher */ } });
   const p = await ctx.newPage();
   /** @type {string[]} */
   const k = [];
@@ -159,7 +159,23 @@ try {
   pruefe(await p.locator('#zoom-3d-ein').isDisabled() && await p.locator('#zoom-3d-aus').isEnabled(), 'Zoom 3D: + an der Grenze gesperrt');
   await p.click('#zoom-3d-aus');
   pruefe(await p.locator('#zoom-3d-ein').isEnabled(), 'Zoom 3D: − gibt + wieder frei');
+  // gehaltene Eingabetaste (#191): an der Grenze geht der Fokus auf −, die Wiederholung löst ihn nicht aus
+  await p.focus('#zoom-3d-ein');
+  for (let i = 0; i < 40; i++) { await p.keyboard.down('Enter'); await p.waitForTimeout(10); }
+  pruefe(await p.locator('#zoom-3d-ein').isDisabled() && await p.evaluate(() => document.activeElement?.id) === 'zoom-3d-aus', 'Zoom 3D: gehaltene Eingabetaste bleibt an der Grenze, Fokus auf −');
+  await p.keyboard.up('Enter');
+  await p.keyboard.press('Enter');
+  pruefe(await p.locator('#zoom-3d-ein').isEnabled(), 'Zoom 3D: neu gedrückt verkleinert sie');
   konsole(p, 'Zoom 3D');
+
+  // 4b2. „Erste Schritte“ schliessen: Fokus auf „Experimente“ darunter, die gehaltene Taste klappt sie nicht auf
+  const e1 = await seite({ width: 1280, height: 900 }, false, false);
+  await e1.goto(`${basis}index.html`); await e1.waitForSelector('#intro-close', { state: 'visible' });
+  await e1.focus('#intro-close');
+  for (let i = 0; i < 4; i++) { await e1.keyboard.down('Enter'); await e1.waitForTimeout(40); }
+  await e1.keyboard.up('Enter');
+  pruefe(await e1.evaluate(() => document.activeElement?.matches('#sec-experimente > summary') === true) && !await e1.locator('#sec-experimente').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), '„Erste Schritte“ geschlossen: Fokus auf „Experimente“');
+  konsole(e1, 'Erste Schritte');
 
   // 4c. Tooltips aller sichtbaren Bedienelemente je Modus, auch ohne id (Leitfaden 5.3, fehlendeTooltips)
   for (const m of ['pg', 'form']) {

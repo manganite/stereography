@@ -6,6 +6,15 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Geändert
+
+- **Gemeinsame Grundlage** auf crystallography-common v0.27.0.
+
+### Behoben
+
+- **Gehaltene Eingabetaste:** Sie wirkt nur noch auf den Knopf, auf dem sie gedrückt wurde. Bisher sprang der Zoom der 3D-Ansicht zwischen den beiden Grenzen hin und her, weil der Fokus an der Grenze auf den anderen Knopf geht (#191); im Quiz wurde beim Beantworten die Rückmeldung übersprungen (crystallography-common#179).
+- **Tastatur und Screenreader:** Der Fokus geht in diesen Fällen nicht mehr verloren: Nach dem Schliessen von „Erste Schritte“ geht er auf „Experimente“, im Quiz auf die neue Frage, das Ergebnis oder die Überschrift der Auswahl.
+
 ## [1.22.3] - 2026-12-26
 
 Die Domen in mm2 heissen jetzt überall „Doma“, auch im Beispielkristall. Der Rechenkern ist auf dem neuesten Stand; Bedienung, Link-Adressen und Speicher bleiben gleich.

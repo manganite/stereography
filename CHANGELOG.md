@@ -8,12 +8,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- **Gemeinsame Grundlage** auf crystallography-common v0.27.0.
+- **Gemeinsame Grundlage** auf crystallography-common v0.27.1.
 
 ### Behoben
 
 - **Gehaltene Eingabetaste:** Sie wirkt nur noch auf den Knopf, auf dem sie gedrückt wurde. Bisher sprang der Zoom der 3D-Ansicht zwischen den beiden Grenzen hin und her, weil der Fokus an der Grenze auf den anderen Knopf geht (#191); im Quiz wurde beim Beantworten die Rückmeldung übersprungen (crystallography-common#179).
-- **Tastatur und Screenreader:** Der Fokus geht in diesen Fällen nicht mehr verloren: Nach dem Schliessen von „Erste Schritte“ geht er auf „Experimente“, im Quiz auf die neue Frage, das Ergebnis oder die Überschrift der Auswahl.
+- **Tastatur und Screenreader:** Der Fokus geht in diesen Fällen nicht mehr verloren: In „Erste Schritte“ geht er nach einer Handlung wie „4*mm* wählen“ auf „Weiter“ oder „Fertig“ (crystallography-common#182), nach dem Schliessen auf „Experimente“, im Quiz auf die neue Frage, das Ergebnis oder die Überschrift der Auswahl.
 
 ## [1.22.3] - 2026-12-26
 

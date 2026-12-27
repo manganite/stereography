@@ -22,7 +22,7 @@ import { EXPERIMENTE } from './hilfe-daten.js';
 import { KAPITEL } from './quiz-kapitel.js';
 import { experimentAusAdresse } from '../lib/common/js/hilfe-seite.js';
 import { ablaufKarte } from '../lib/common/js/ablauf.js';
-import { offline, alleEinstellungenZuruecksetzen, $, eingabe, auswahl, knopf, abschnitt, grafik, element, elemente, modusTabs, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
+import { offline, eingabetasteBegrenzen, alleEinstellungenZuruecksetzen, $, eingabe, auswahl, knopf, abschnitt, grafik, element, elemente, modusTabs, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
 import { skriptTerm } from './skriptlinks.js';
 import { FAMILIEN, AUFSTELLUNG_TIPPS, MONO_ACHSE_TIPPS, AUFSTELLUNG_AB } from './aufstellungen.js';
 import { ausSpeicher, speicherStand, zustandPruefen } from './zustand.js';
@@ -1619,7 +1619,10 @@ function init() {
   /** @param {boolean} on */
   const showIntro = (on) => { $('intro').hidden = !on; if (!on) einstieg?.liste(); };
   const closeIntro = () => {
+    const hadFocus = $('intro').contains(document.activeElement);
     showIntro(false);
+    // die Karte ist weg, darunter beginnen die Experimente (Leitfaden Abschn. 5.4)
+    if (hadFocus) element('#sec-experimente > summary').focus({ preventScroll: true });
     seen.add(state.mode);
     try { localStorage.setItem(INTRO_KEY, [...seen].join(',')); } catch { /* ignorieren */ }
   };
@@ -1785,4 +1788,5 @@ init();
 }
 // Service Worker nur auf HTTPS (GitHub Pages), lokal zum Testen mit ?sw. Nach einem Update übernimmt
 // die neue Version beim nächsten Öffnen; die Seite lädt dann einmal neu (Zustand bleibt gespeichert).
+eingabetasteBegrenzen();
 offline({ lokal: true, neuLaden: true });

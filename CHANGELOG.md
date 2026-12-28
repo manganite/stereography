@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.22.5] - 2026-12-28
+
+Zwei Korrekturen: Beim Umschalten der Tafel auf dem Telefon geht der Fokus der Tastatur nicht mehr verloren, und „Quiz starten“ wirkt erst, wenn das Quiz geladen ist. Link-Adressen und Speicher bleiben gleich.
+
 ### Geändert
 
 - **Gemeinsame Grundlage** auf crystallography-common v0.28.0.
@@ -530,7 +534,8 @@ Erste Version mit Versionsnummer. Sie fasst den Stand nach den Pull Requests #1 
 - **Offline-Betrieb:** Service Worker hält alle Dateien vor; die App läuft nach dem ersten Aufruf auch ohne Netz, auch als Web-App auf dem Homescreen.
 - Versionsnummer im Fuss der App, automatische Tests (GitHub Actions) und Veröffentlichung über Release-Tags.
 
-[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.4...HEAD
+[Unreleased]: https://github.com/manganite/stereography/compare/v1.22.5...HEAD
+[1.22.5]: https://github.com/manganite/stereography/compare/v1.22.4...v1.22.5
 [1.22.4]: https://github.com/manganite/stereography/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/manganite/stereography/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/manganite/stereography/compare/v1.22.1...v1.22.2

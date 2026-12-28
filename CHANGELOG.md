@@ -6,6 +6,15 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Geändert
+
+- **Gemeinsame Grundlage** auf crystallography-common v0.28.0.
+
+### Behoben
+
+- **Telefon, Bedienung mit der Tastatur:** Wechselt man mit dem Umschalter die Tafel, geht der Fokus auf den Umschalter der neuen Tafel, statt verloren (crystallography-common#185).
+- **Quiz:** „Quiz starten“ ist gesperrt, bis das Quiz geladen ist. Ein sehr früher Klick lud bisher nur die Seite neu (crystallography-common#187).
+
 ## [1.22.4] - 2026-12-27
 
 Eine gehaltene Eingabetaste wirkt nur noch dort, wo sie gedrückt wurde, und beim Bedienen mit der Tastatur geht der Fokus in „Erste Schritte“ und im Quiz nicht mehr verloren. Link-Adressen und Speicher bleiben gleich.

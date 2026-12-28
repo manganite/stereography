@@ -48,4 +48,5 @@ export const HILFE = {
   ergaenzungen: ERGAENZUNGEN,
   repo: 'manganite/stereography',
   kapitel: KAPITEL,
+  bereit: '#info *', // die Kenndaten sind erst da, wenn die App gezeichnet hat
 };

@@ -22,7 +22,7 @@ import { EXPERIMENTE } from './hilfe-daten.js';
 import { KAPITEL } from './quiz-kapitel.js';
 import { experimentAusAdresse } from '../lib/common/js/hilfe-seite.js';
 import { ablaufKarte } from '../lib/common/js/ablauf.js';
-import { offline, eingabetasteBegrenzen, alleEinstellungenZuruecksetzen, $, eingabe, auswahl, knopf, abschnitt, grafik, element, elemente, modusTabs, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
+import { offline, eingabetasteBegrenzen, alleEinstellungenZuruecksetzen, $, eingabe, auswahl, knopf, abschnitt, grafik, element, elemente, modusTabs, tafelZeigen, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
 import { skriptTerm } from './skriptlinks.js';
 import { FAMILIEN, AUFSTELLUNG_TIPPS, MONO_ACHSE_TIPPS, AUFSTELLUNG_AB } from './aufstellungen.js';
 import { ausSpeicher, speicherStand, zustandPruefen } from './zustand.js';
@@ -1550,8 +1550,7 @@ function init() {
   /** @param {string | undefined} f */
   const setFig = (f) => {
     state.fig = f === 'b' ? 'b' : 'a';
-    document.body.dataset.fig = state.fig;
-    for (const b of elemente('.figswitch button', HTMLButtonElement)) b.setAttribute('aria-pressed', String(b.dataset.fig === state.fig));
+    tafelZeigen(state.fig);
   };
   for (const b of elemente('.figswitch button', HTMLButtonElement)) b.addEventListener('click', () => setFig(b.dataset.fig));
   // Link mit blick=…: die 3D-Konstruktion in dieser Ansicht zeigen (auf dem Telefon die 3D-Tafel), sobald die
